@@ -38,5 +38,12 @@ docker-compose.override.yml
 # AI session handoff
 .handoff/
 
+# Browser automation snapshots (Playwright MCP)
+.playwright-mcp/
+
+# Python
+__pycache__/
+*.py[cod]
+
 # Tesseract OCR models (large binary files)
 server/tessdata/

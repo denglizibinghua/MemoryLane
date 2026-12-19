@@ -75,13 +75,13 @@ function asDate(value?: string | null): Date | null {
 export function formatDate(value?: string | null): string {
   const d = asDate(value)
   if (!d) return '—'
-  return d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })
+  return d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Shanghai' })
 }
 
 export function formatShortDate(value?: string | null): string {
   const d = asDate(value)
   if (!d) return '—'
-  return d.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })
+  return d.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric', timeZone: 'Asia/Shanghai' })
 }
 
 export function formatDateTime(value?: string | null): string {
@@ -93,6 +93,7 @@ export function formatDateTime(value?: string | null): string {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    timeZone: 'Asia/Shanghai',
   })
 }
 

@@ -78,12 +78,17 @@
             />
             <span
               class="search-mode"
-              :class="{ 'is-plain': !embeddingActive }"
-              :title="embeddingActive ? '全文与语义混合检索已开启' : '当前为全文检索，语义检索可在设置中开启'"
+              :class="{ 'is-plain': searchModeIsPlain }"
+              :title="searchModeTitle"
             >
-              {{ embeddingActive ? '混合检索' : '全文检索' }}
+              {{ searchModeLabel }}
             </span>
           </div>
+
+          <p v-if="isSearchMode && semanticNote" class="search-notice" role="status">
+            <el-icon :size="13"><InfoFilled /></el-icon>
+            <span>当前仅全文检索可用：{{ semanticNote }}</span>
+          </p>
 
           <div class="category-row" role="group" aria-label="按记忆类别筛选">
             <button
@@ -146,8 +151,8 @@
           <!-- Empty: search -->
           <EmptyState
             v-else-if="isSearchMode && !displayResults.length"
-            title="没有找到这条记忆"
-            description="换一个更短的词试试。忆路会按单个汉字拆分检索，搜「发」也能命中「发烧」。"
+            :title="emptySearchTitle"
+            :description="emptySearchDesc"
           >
             <div class="suggestion-terms">
               <button
@@ -200,7 +205,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { ArrowRight, EditPen, Search } from '@element-plus/icons-vue'
+import { ArrowRight, EditPen, InfoFilled, Search } from '@element-plus/icons-vue'
 import { useMemoryStore } from '@/stores/memories'
 import type { Memory, SearchResult } from '@/stores/memories'
 import { useContactStore } from '@/stores/contacts'
@@ -243,6 +248,49 @@ const selectedContact = computed(() =>
 
 const isSearchMode = computed(() => searchQuery.value.trim().length > 0)
 
+const searchMeta = computed(() => memoryStore.lastSearchMeta)
+
+const searchModeLabel = computed(() => {
+  const meta = searchMeta.value
+  if (isSearchMode.value && meta) {
+    if (meta.effectiveMode === 'hybrid') return '混合检索'
+    if (meta.effectiveMode === 'semantic') return '语义检索'
+    return meta.semantic?.active ? '全文检索' : '仅全文检索'
+  }
+  return embeddingActive.value ? '混合检索可用' : '仅全文检索'
+})
+
+const searchModeIsPlain = computed(() => {
+  const meta = searchMeta.value
+  if (isSearchMode.value && meta) return meta.effectiveMode !== 'hybrid'
+  return !embeddingActive.value
+})
+
+const semanticNote = computed(() => {
+  const meta = searchMeta.value
+  if (!isSearchMode.value || !meta) return ''
+  if (meta.effectiveMode === 'hybrid') return ''
+  return meta.semantic?.reason || '语义检索暂不可用'
+})
+
+const searchModeTitle = computed(() => {
+  if (searchModeIsPlain.value) return '当前仅全文检索可用（语义检索未启用或不可用）'
+  return '全文与语义混合检索已开启'
+})
+
+const emptySearchTitle = computed(() =>
+  searchMeta.value?.semantic?.active ? '没有相关记忆' : '全文检索没有找到相关记忆'
+)
+
+const emptySearchDesc = computed(() => {
+  const q = searchQuery.value.trim()
+  if (searchMeta.value?.semantic?.active) {
+    return `已同时检索全文和语义，没有找到与「${q}」相关的有效记忆。可以换个说法再试。`
+  }
+  const reason = searchMeta.value?.semantic?.reason || '语义检索未启用'
+  return `当前仅全文检索可用（${reason}），没有匹配到「${q}」。在设置中启用语义检索后，可以按意思查找。`
+})
+
 const baseItems = computed<(Memory | SearchResult)[]>(() => {
   if (isSearchMode.value) return memoryStore.searchResults
   return memoryStore.memories
@@ -282,7 +330,7 @@ onMounted(async () => {
 watch(searchQuery, (val) => {
   if (debounceTimer) clearTimeout(debounceTimer)
   if (!val.trim()) {
-    memoryStore.searchResults = []
+    memoryStore.clearSearch()
     categoryFilter.value = ''
     return
   }
@@ -505,6 +553,22 @@ function retry() {
 .search-mode.is-plain {
   background: var(--wash);
   color: var(--muted);
+}
+
+.search-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.search-notice :deep(.el-icon) {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--faint);
 }
 
 .category-row {

@@ -10,5 +10,6 @@ public record SearchResult(
         String category,   // 记忆类别
         Long id,           // 记忆 ID（RRF 去重用）
         Long contactId,    // 关联联系人 ID
-        String contactName // 联系人名称
+        String contactName,// 联系人名称
+        String matchedBy   // "fulltext" | "semantic" | "fulltext+semantic"
 ) {}

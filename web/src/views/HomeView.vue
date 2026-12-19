@@ -127,6 +127,13 @@
                 </div>
               </div>
 
+              <ul v-if="ocrWarnings.length" class="ocr-warnings" role="alert">
+                <li v-for="(w, i) in ocrWarnings" :key="i">
+                  <el-icon :size="13"><WarningFilled /></el-icon>
+                  <span>{{ w }}</span>
+                </li>
+              </ul>
+
               <p v-if="importError" class="composer-error">
                 <el-icon :size="14"><WarningFilled /></el-icon>
                 <span>{{ importError }}</span>
@@ -253,6 +260,22 @@
             <span v-if="extractingContacts[cr.contactId] !== undefined" class="receipt-state is-working">
               <el-icon class="is-loading" :size="12"><Loading /></el-icon>
               提炼中
+            </span>
+            <span
+              v-else-if="extractionTaskErrors[cr.contactId]"
+              class="receipt-state is-failed"
+              :title="extractionTaskErrors[cr.contactId]"
+            >
+              <el-icon :size="12"><WarningFilled /></el-icon>
+              提炼失败
+              <button
+                type="button"
+                class="retry-inline"
+                :disabled="retryingTask === cr.contactId"
+                @click="retryExtraction(cr.contactId, cr.contactName)"
+              >
+                {{ retryingTask === cr.contactId ? '重试中…' : '重试' }}
+              </button>
             </span>
             <span v-else class="receipt-state is-done">
               <el-icon :size="12"><Check /></el-icon>
@@ -392,6 +415,10 @@ const lastMessageAt = ref<Record<number, number>>({})
 
 const extractingContacts = ref<Record<number, string>>({})
 const contactMemories = ref<Record<number, number>>({})
+const extractionTaskErrors = ref<Record<number, string>>({})
+const extractionTaskIds = ref<Record<number, number>>({})
+const retryingTask = ref<number | null>(null)
+const ocrWarnings = ref<string[]>([])
 let memoryPollTimer: ReturnType<typeof setInterval> | null = null
 
 const mode = ref<'text' | 'image'>('text')
@@ -520,6 +547,9 @@ function resetImport() {
   }
   extractingContacts.value = {}
   contactMemories.value = {}
+  extractionTaskErrors.value = {}
+  extractionTaskIds.value = {}
+  ocrWarnings.value = []
 }
 
 async function handlePreview() {
@@ -532,7 +562,7 @@ async function handlePreview() {
   importError.value = ''
   try {
     previewResult.value = await memoryStore.previewImport(pasteText.value, platform.value)
-    pasteHasSelf.value = /^我[：:]\s*\S/m.test(pasteText.value)
+    pasteHasSelf.value = !!previewResult.value?.hasSelf || /^我[：:]\s*\S/m.test(pasteText.value)
     selfName.value = pasteHasSelf.value ? '我' : ''
   } catch (e: any) {
     importError.value = e?.response?.data?.message || e?.message || '解析失败，请检查聊天记录格式'
@@ -553,6 +583,7 @@ async function handleImport() {
     importResult.value = await memoryStore.importText(selfName.value, platform.value, pasteText.value)
     pasteText.value = ''
     previewResult.value = null
+    ocrWarnings.value = []
     if (importResult.value.contacts.length === 0) {
       ElMessage.success(`已导入 ${importResult.value.stats.newMessages} 条消息`)
     }
@@ -594,6 +625,7 @@ function acceptScreenshot(file: File) {
   screenshotFile.value = file
   screenshotPreview.value = URL.createObjectURL(file)
   importError.value = ''
+  ocrWarnings.value = []
 }
 
 function resetScreenshot() {
@@ -615,8 +647,18 @@ async function handleScreenshotPreview() {
     const result = await memoryStore.previewScreenshot(screenshotFile.value)
     pasteText.value = result.ocrText
     platform.value = result.platform || 'auto'
+    ocrWarnings.value = Array.isArray(result.warnings) ? result.warnings : []
     resetScreenshot()
     mode.value = 'text'
+    if (result.needsReview || !result.speakers?.length || !result.hasSelf) {
+      // OCR needs proofreading (e.g. Tesseract has no speaker/time format):
+      // keep the textarea editable so the user can fix speakers, then click 解析.
+      ocrWarnings.value = [
+        ...ocrWarnings.value,
+        '请核对并补充「说话人: 内容」格式（例如 我: … / 对方名: …），确认后再点「解析这段对话」。',
+      ]
+      return
+    }
     await handlePreview()
   } catch (e: any) {
     importError.value = e?.response?.data?.message || e?.message || '截图识别失败，请重试'
@@ -629,25 +671,51 @@ function startMemoryPolling(result: ImportResult) {
   if (memoryPollTimer) clearInterval(memoryPollTimer)
   extractingContacts.value = {}
   contactMemories.value = {}
+  extractionTaskErrors.value = {}
+  extractionTaskIds.value = {}
 
   for (const cr of result.contacts) {
+    if (!cr.messageCount || !cr.messageIds?.length) continue
     extractingContacts.value[cr.contactId] = cr.contactName
     contactMemories.value[cr.contactId] = 0
   }
+  if (Object.keys(extractingContacts.value).length === 0) {
+    ElMessage.info('没有新增消息，无需提炼记忆')
+    return
+  }
+  ensureExtractionPolling()
+}
 
+function ensureExtractionPolling() {
+  if (memoryPollTimer) clearInterval(memoryPollTimer)
   let attempts = 0
-  const maxAttempts = 30
+  const maxAttempts = 75
 
   memoryPollTimer = setInterval(async () => {
     attempts++
+    const ids = Object.keys(extractingContacts.value).map(Number)
+    if (ids.length === 0) {
+      if (memoryPollTimer) clearInterval(memoryPollTimer)
+      memoryPollTimer = null
+      return
+    }
     let allDone = true
 
-    for (const contactId of Object.keys(extractingContacts.value).map(Number)) {
+    for (const contactId of ids) {
       try {
-        const res = await api.get(`/memories/contact/${contactId}`)
-        const count = Array.isArray(res.data) ? res.data.length : 0
-        if (count > 0) {
-          contactMemories.value[contactId] = count
+        const res = await api.get<any[]>('/import/extraction-tasks', { params: { contactId } })
+        const task = Array.isArray(res.data) && res.data.length > 0 ? res.data[0] : null
+        if (!task) {
+          allDone = false
+          continue
+        }
+        extractionTaskIds.value[contactId] = task.id
+        if (task.status === 'succeeded') {
+          contactMemories.value[contactId] = task.memoryCount || 0
+          delete extractingContacts.value[contactId]
+          delete extractionTaskErrors.value[contactId]
+        } else if (task.status === 'failed') {
+          extractionTaskErrors.value[contactId] = task.lastError || '记忆提炼失败'
           delete extractingContacts.value[contactId]
         } else {
           allDone = false
@@ -660,10 +728,43 @@ function startMemoryPolling(result: ImportResult) {
     if (allDone || attempts >= maxAttempts) {
       if (memoryPollTimer) clearInterval(memoryPollTimer)
       memoryPollTimer = null
+      if (!allDone) {
+        for (const contactId of Object.keys(extractingContacts.value).map(Number)) {
+          extractionTaskErrors.value[contactId] = '仍在后台处理，请稍后刷新页面查看'
+          delete extractingContacts.value[contactId]
+        }
+      }
       const total = Object.values(contactMemories.value).reduce((a, b) => a + b, 0)
-      if (total > 0) ElMessage.success(`记忆分析完成，共提取 ${total} 条记忆`)
+      const failed = Object.keys(extractionTaskErrors.value).length
+      if (failed === 0 && total > 0) ElMessage.success(`记忆分析完成，共提取 ${total} 条记忆`)
+      else if (failed > 0) ElMessage.warning(`有 ${failed} 位联系人的记忆提炼未完成，可在回执里重试`)
     }
   }, 2000)
+}
+
+async function retryExtraction(contactId: number, contactName: string) {
+  if (retryingTask.value !== null) return
+  const taskId = extractionTaskIds.value[contactId]
+  if (!taskId) {
+    ElMessage.error('没有找到可重试的提取任务')
+    return
+  }
+  retryingTask.value = contactId
+  try {
+    const res = await api.post(`/import/extraction-tasks/${taskId}/retry`, null, { params: { force: true } })
+    if (res.data?.started === false) {
+      ElMessage.info(res.data?.message || '任务正在执行中')
+      return
+    }
+    delete extractionTaskErrors.value[contactId]
+    extractingContacts.value[contactId] = contactName
+    ElMessage.info('已重新开始提炼记忆')
+    ensureExtractionPolling()
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || e?.message || '重试失败')
+  } finally {
+    retryingTask.value = null
+  }
 }
 </script>
 
@@ -987,6 +1088,31 @@ function startMemoryPolling(result: ImportResult) {
   flex-shrink: 0;
 }
 
+.ocr-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 8px 11px;
+  list-style: none;
+  border-radius: var(--r-sm);
+  background: #fbf3e2;
+  color: #7a5a1f;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.ocr-warnings li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.ocr-warnings :deep(.el-icon) {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
 .composer-progress {
   display: flex;
   align-items: center;
@@ -1239,6 +1365,24 @@ function startMemoryPolling(result: ImportResult) {
 
 .receipt-state.is-done {
   color: var(--success);
+}
+
+.receipt-state.is-failed {
+  color: var(--danger);
+}
+
+.retry-inline {
+  padding: 1px 6px;
+  border: 1px solid rgba(178, 58, 46, 0.35);
+  border-radius: var(--r-xs);
+  background: var(--paper);
+  color: var(--danger);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.retry-inline:hover {
+  border-color: var(--danger);
 }
 
 .receipt-link {

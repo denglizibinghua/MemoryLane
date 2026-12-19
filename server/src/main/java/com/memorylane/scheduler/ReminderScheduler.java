@@ -5,6 +5,7 @@ import com.memorylane.service.ReminderService.PromiseCandidate;
 import com.memorylane.service.TimeExpressionParserService;
 import com.memorylane.service.TimeExpressionParserService.ParsedTime;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -25,6 +26,8 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
+@ConditionalOnProperty(prefix = "memorylane.reminder", name = "scheduler-enabled",
+        havingValue = "true", matchIfMissing = true)
 public class ReminderScheduler {
 
     private final ReminderService reminderService;

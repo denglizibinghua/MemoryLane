@@ -118,8 +118,15 @@ public class AiSettingsService {
         if (dto.getEmbeddingModel() != null) {
             settings.setEmbeddingModel(dto.getEmbeddingModel());
         }
+        if (dto.getEmbeddingApiBase() != null) {
+            settings.setEmbeddingApiBase(dto.getEmbeddingApiBase().isBlank()
+                    ? null : dto.getEmbeddingApiBase().trim());
+        }
         if (!isBlank(dto.getAdvisorStyle())) {
             settings.setAdvisorStyle(dto.getAdvisorStyle());
+        }
+        if (dto.getFactRerankEnabled() != null) {
+            settings.setFactRerankEnabled(dto.getFactRerankEnabled());
         }
         settings.setUpdatedAt(LocalDateTime.now());
 
@@ -139,8 +146,11 @@ public class AiSettingsService {
         result.put("embeddingEnabled", settings.getEmbeddingEnabled() != null && settings.getEmbeddingEnabled());
         result.put("embeddingProvider", settings.getEmbeddingProvider());
         result.put("embeddingModel", settings.getEmbeddingModel());
+        result.put("embeddingApiBase", settings.getEmbeddingApiBase());
         result.put("embeddingActive", delegatingEmbeddingModel.isEnabled());
+        result.put("embeddingModelKey", delegatingEmbeddingModel.getModelKey());
         result.put("advisorStyle", settings.getAdvisorStyle() != null ? settings.getAdvisorStyle() : "default");
+        result.put("factRerankEnabled", Boolean.TRUE.equals(settings.getFactRerankEnabled()));
         result.put("providers", buildProviderInfoList());
         result.put("embeddingProviders", buildEmbeddingProviderInfoList());
         return result;
@@ -221,16 +231,42 @@ public class AiSettingsService {
      */
     private void rebuildEmbedding(AiSettings settings) {
         if (settings.getEmbeddingEnabled() == null || !settings.getEmbeddingEnabled()) {
-            delegatingEmbeddingModel.setDelegate(null);
+            delegatingEmbeddingModel.setDelegate(null, null);
             return;
         }
         try {
             EmbeddingModel model = embeddingModelFactory.create(settings);
-            delegatingEmbeddingModel.setDelegate(model);
+            if (model == null) {
+                log.warn("Embedding provider '{}' is not supported — semantic search disabled",
+                        settings.getEmbeddingProvider());
+                delegatingEmbeddingModel.setDelegate(null, null);
+                return;
+            }
+            delegatingEmbeddingModel.setDelegate(model, embeddingModelKey(settings));
         } catch (Exception e) {
             log.warn("Failed to build embedding model: {}", e.getMessage());
-            delegatingEmbeddingModel.setDelegate(null);
+            delegatingEmbeddingModel.setDelegate(null, null);
         }
+    }
+
+    /**
+     * Stable identity of the embedding space: provider + effective model name.
+     * Vectors are only compared with vectors carrying the same key.
+     */
+    private String embeddingModelKey(AiSettings settings) {
+        String provider = isBlank(settings.getEmbeddingProvider())
+                ? DynamicEmbeddingModelFactory.EMBEDDING_OPENAI
+                : settings.getEmbeddingProvider().toLowerCase();
+        String model = settings.getEmbeddingModel();
+        if (isBlank(model)) {
+            model = switch (provider) {
+                case DynamicEmbeddingModelFactory.EMBEDDING_OPENAI -> "text-embedding-3-small";
+                case DynamicEmbeddingModelFactory.EMBEDDING_ZHIPUAI -> "embedding-2";
+                case DynamicEmbeddingModelFactory.EMBEDDING_OLLAMA -> "nomic-embed-text";
+                default -> "unknown";
+            };
+        }
+        return provider + ":" + model.trim();
     }
 
     private List<Map<String, Object>> buildEmbeddingProviderInfoList() {
@@ -248,6 +284,7 @@ public class AiSettingsService {
             fresh.setProvider(DynamicChatModelFactory.PROVIDER_OPENAI);
             fresh.setModel("gpt-4o-mini");
             fresh.setTemperature(0.3);
+            fresh.setFactRerankEnabled(false);
             fresh.setCreatedAt(LocalDateTime.now());
             fresh.setUpdatedAt(LocalDateTime.now());
             return repository.save(fresh);
@@ -262,6 +299,12 @@ public class AiSettingsService {
         copy.setApiBase(source.getApiBase());
         copy.setModel(source.getModel());
         copy.setTemperature(source.getTemperature());
+        copy.setEmbeddingEnabled(source.getEmbeddingEnabled());
+        copy.setEmbeddingProvider(source.getEmbeddingProvider());
+        copy.setEmbeddingModel(source.getEmbeddingModel());
+        copy.setEmbeddingApiBase(source.getEmbeddingApiBase());
+        copy.setAdvisorStyle(source.getAdvisorStyle());
+        copy.setFactRerankEnabled(source.getFactRerankEnabled());
         copy.setCreatedAt(source.getCreatedAt());
         copy.setUpdatedAt(source.getUpdatedAt());
         return copy;
@@ -296,6 +339,8 @@ public class AiSettingsService {
         private Boolean embeddingEnabled;
         private String embeddingProvider;
         private String embeddingModel;
+        private String embeddingApiBase;
         private String advisorStyle;
+        private Boolean factRerankEnabled;
     }
 }

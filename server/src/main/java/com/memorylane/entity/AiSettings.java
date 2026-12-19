@@ -52,8 +52,14 @@ public class AiSettings {
     @Column(name = "embedding_model", length = 100)
     private String embeddingModel;
 
+    @Column(name = "embedding_api_base", length = 512)
+    private String embeddingApiBase;
+
     @Column(name = "advisor_style", length = 20)
     private String advisorStyle;
+
+    @Column(name = "fact_rerank_enabled", nullable = false)
+    private Boolean factRerankEnabled;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

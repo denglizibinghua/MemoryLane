@@ -14,6 +14,13 @@
         <span v-else-if="showContact && displayContact" class="contact-chip is-static">
           {{ displayContact }}
         </span>
+        <span
+          v-if="!isSearchResult(item) && item.needsReview"
+          class="review-pill"
+          :title="item.reviewReason || '这条记忆可能与旧记忆冲突，等待确认'"
+        >
+          待确认
+        </span>
       </div>
       <div class="memory-metric" :title="metricTitle">
         <span class="metric-label">{{ metricLabel }}</span>
@@ -27,6 +34,13 @@
       <span class="memory-ref" :title="fullDate">
         #{{ item.id }}
         <template v-if="!isSearchResult(item)"> · {{ relativeDay(item.createdAt) }}</template>
+      </span>
+      <span
+        v-if="!isSearchResult(item) && item.eventTime"
+        class="memory-event"
+        :title="`事件时间：${formatDateTime(item.eventTime)}`"
+      >
+        事件 {{ formatShortDate(item.eventTime) }}
       </span>
       <button
         type="button"
@@ -85,7 +99,7 @@ import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { ArrowDown, ArrowRight, ChatLineSquare, DocumentCopy } from '@element-plus/icons-vue'
 import type { Memory, SearchResult } from '@/stores/memories'
-import { formatDateTime, isSearchResult, percent, relativeDay } from '@/utils/presentation'
+import { formatDateTime, formatShortDate, isSearchResult, percent, relativeDay } from '@/utils/presentation'
 import CategoryPill from '@/components/CategoryPill.vue'
 import api from '@/api'
 
@@ -240,6 +254,16 @@ async function copyContent() {
   color: var(--faint);
 }
 
+.review-pill {
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: #fbf3e2;
+  color: #7a5a1f;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .memory-metric {
   display: flex;
   align-items: baseline;
@@ -279,6 +303,13 @@ async function copyContent() {
 .memory-ref {
   font-size: 10.5px;
   color: var(--faint);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.memory-event {
+  font-size: 10.5px;
+  color: var(--accent);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }

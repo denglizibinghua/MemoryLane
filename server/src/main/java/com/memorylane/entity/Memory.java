@@ -47,6 +47,22 @@ public class Memory {
     @Column(name = "valid_until")
     private Instant validUntil;
 
+    /** When the remembered event happened / is planned to happen (not when it was recorded). */
+    @Column(name = "event_time")
+    private Instant eventTime;
+
+    /** Set on an expired (superseded) row: points at the memory that replaced it. */
+    @Column(name = "superseded_by")
+    private Long supersededBy;
+
+    /** True when a possible conflict could not be resolved confidently and needs user review. */
+    @Column(name = "needs_review", nullable = false)
+    @Builder.Default
+    private Boolean needsReview = false;
+
+    @Column(name = "review_reason", length = 255)
+    private String reviewReason;
+
     // embedding: vector(1536) — handled via native queries for now
     // fts: tsvector — auto-maintained by DB trigger, read-only
 

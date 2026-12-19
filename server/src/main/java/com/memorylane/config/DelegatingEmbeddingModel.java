@@ -20,13 +20,31 @@ import java.util.List;
 public class DelegatingEmbeddingModel implements EmbeddingModel {
 
     private volatile EmbeddingModel delegate;
+    private volatile String modelKey;
 
     public void setDelegate(EmbeddingModel delegate) {
         this.delegate = delegate;
+        if (delegate == null) {
+            this.modelKey = null;
+        }
+    }
+
+    /**
+     * Swap the delegate together with the identity of its embedding space
+     * (for example {@code openai:text-embedding-3-small}). Vectors produced by a
+     * different modelKey must never be compared against each other.
+     */
+    public void setDelegate(EmbeddingModel delegate, String modelKey) {
+        this.delegate = delegate;
+        this.modelKey = modelKey;
     }
 
     public boolean isEnabled() {
         return delegate != null;
+    }
+
+    public String getModelKey() {
+        return modelKey;
     }
 
     @Override

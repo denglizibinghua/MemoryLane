@@ -9,7 +9,9 @@ export interface AiSettings {
   embeddingEnabled: boolean
   embeddingProvider: string
   embeddingModel: string
+  embeddingApiBase?: string
   advisorStyle: string
+  factRerankEnabled: boolean
 }
 
 export interface ProviderInfo {
@@ -24,6 +26,7 @@ export interface ProviderInfo {
 export interface AiSettingsResponse extends AiSettings {
   providers: ProviderInfo[]
   embeddingActive: boolean
+  embeddingModelKey?: string | null
   embeddingProviders: ProviderInfo[]
 }
 
@@ -66,10 +69,59 @@ export async function updatePromptTemplates(updates: Record<string, string>): Pr
 
 export interface OcrStatus {
   tesseractAvailable: boolean
+  unavailableReason?: string | null
   fallbackEnabled: boolean
 }
 
 export async function getOcrStatus(): Promise<OcrStatus> {
   const res = await api.get('/settings/ocr-status')
+  return res.data
+}
+
+// --- Embedding status / backfill ---
+
+export interface EmbeddingStatus {
+  enabled: boolean
+  active: boolean
+  modelKey: string | null
+  dimension: number | null
+  lastError: string | null
+  totalValidMemories: number
+  totalMemories: number
+  validWithCurrentVector: number
+  validWithStaleVector: number
+  validMissingVector: number
+  vectorExtensionVersion: string | null
+  embeddingColumnType: string | null
+  vectorColumnPresent: boolean
+  reason: string | null
+}
+
+export interface ReindexResult {
+  generated: number
+  skipped: number
+  failed: number
+  processed: number
+  remaining: number
+  total: number
+  limit: number | null
+  modelKey: string | null
+  dimension: number | null
+  elapsedMs: number
+  aborted: boolean
+  abortReason: string | null
+  errors: string[]
+}
+
+export async function getEmbeddingStatus(): Promise<EmbeddingStatus> {
+  const res = await api.get('/settings/embedding-status')
+  return res.data
+}
+
+export async function reindexEmbeddings(limit?: number): Promise<ReindexResult> {
+  const res = await api.post('/settings/reindex-embeddings', null, {
+    params: limit && limit > 0 ? { limit } : undefined,
+    timeout: 300000,
+  })
   return res.data
 }

@@ -127,6 +127,32 @@
           </li>
         </ol>
       </section>
+
+      <!-- Superseded memory versions: allow undoing a wrong merge -->
+      <section v-if="history.length" class="history-section">
+        <header class="section-head">
+          <h2>
+            历史版本
+            <span class="section-count tabular">{{ history.length }}</span>
+          </h2>
+          <span class="history-note">被新信息替代或已过期的记忆仍保留在这里</span>
+        </header>
+        <ul class="history-list">
+          <li v-for="h in history" :key="h.id" class="history-item">
+            <div class="history-copy">
+              <span class="history-cat">{{ categoryMeta(h.category).label }} · #{{ h.id }}</span>
+              <p class="history-content">{{ h.content }}</p>
+              <span class="history-meta">
+                生效至 {{ formatDate(h.validUntil) }}
+                <template v-if="h.supersededBy"> · 被 #{{ h.supersededBy }} 替代</template>
+              </span>
+            </div>
+            <el-button size="small" :loading="restoringId === h.id" @click="restoreHistory(h)">
+              撤销合并
+            </el-button>
+          </li>
+        </ul>
+      </section>
     </template>
   </div>
 </template>
@@ -160,6 +186,8 @@ const notFound = ref(false)
 const loadError = ref('')
 const memoryError = ref('')
 const deleting = ref(false)
+const history = ref<Memory[]>([])
+const restoringId = ref<number | null>(null)
 
 const memoryCount = computed(() => memories.value.length)
 
@@ -198,6 +226,7 @@ async function load() {
   memoryLoading.value = true
   contact.value = null
   memories.value = []
+  history.value = []
 
   const id = Number(route.params.id)
   if (!Number.isFinite(id)) {
@@ -237,11 +266,45 @@ async function loadMemories(id: number) {
   try {
     await memoryStore.fetchByContact(id)
     memories.value = [...memoryStore.memories]
+    await loadHistory(id)
   } catch (e: any) {
     memories.value = []
     memoryError.value = e?.response?.data?.message || e?.message || '记忆加载失败，请重试'
   } finally {
     memoryLoading.value = false
+  }
+}
+
+async function loadHistory(id: number) {
+  try {
+    const res = await api.get<Memory[]>(`/memories/contact/${id}/history`)
+    history.value = res.data || []
+  } catch {
+    history.value = []
+  }
+}
+
+async function restoreHistory(item: Memory) {
+  if (!contact.value) return
+  try {
+    await ElMessageBox.confirm(
+      `撤销合并会恢复这条记忆${item.supersededBy ? `，并使替代它的记忆 #${item.supersededBy} 失效` : ''}。继续？`,
+      '撤销合并',
+      { confirmButtonText: '恢复', cancelButtonText: '取消', type: 'warning' }
+    )
+  } catch {
+    return
+  }
+  restoringId.value = item.id
+  try {
+    const res = await api.post(`/memories/${item.id}/restore`)
+    const expired = res.data?.expiredNewerId
+    ElMessage.success(expired ? `已恢复记忆 #${item.id}，记忆 #${expired} 已失效` : `已恢复记忆 #${item.id}`)
+    await loadMemories(contact.value.id)
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || e?.message || '撤销失败')
+  } finally {
+    restoringId.value = null
   }
 }
 
@@ -580,5 +643,58 @@ async function handleDelete() {
     width: 40px;
     height: 40px;
   }
+}
+
+.history-section {
+  margin-top: 28px;
+}
+
+.history-note {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+.history-copy {
+  min-width: 0;
+}
+
+.history-cat {
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.history-content {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.history-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--faint);
 }
 </style>

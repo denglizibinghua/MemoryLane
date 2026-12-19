@@ -1,12 +1,11 @@
 package com.memorylane.controller;
 
-import com.memorylane.retrieval.SearchResult;
 import com.memorylane.retrieval.SearchService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.Map;
 
 /**
  * 记忆搜索 API。
@@ -26,19 +25,15 @@ public class SearchController {
      * @param mode      搜索模式：hybrid（默认）| keyword
      */
     @GetMapping
-    public ResponseEntity<List<SearchResult>> search(
+    public ResponseEntity<?> search(
             @RequestParam String q,
             @RequestParam(required = false) Long contactId,
-            @RequestParam(defaultValue = "hybrid") String mode) {
+            @RequestParam(defaultValue = "hybrid") String mode,
+            @RequestParam(required = false) String context) {
 
-        List<SearchResult> results;
-
-        if ("keyword".equalsIgnoreCase(mode)) {
-            results = searchService.keywordSearch(q, contactId);
-        } else {
-            results = searchService.hybridSearch(q, contactId);
+        if (q == null || q.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "搜索词不能为空"));
         }
-
-        return ResponseEntity.ok(results);
+        return ResponseEntity.ok(searchService.search(q, contactId, mode));
     }
 }

@@ -64,9 +64,31 @@
                 {{ platformLabel(selectedContact.platform) }} · 记忆会参与建议
               </p>
             </div>
+            <div class="mode-switch" role="tablist" aria-label="军师模式">
+              <button
+                type="button"
+                class="mode-btn"
+                :class="{ 'is-active': viewMode === 'reply' }"
+                role="tab"
+                :aria-selected="viewMode === 'reply'"
+                @click="viewMode = 'reply'"
+              >
+                回复建议
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                :class="{ 'is-active': viewMode === 'ask' }"
+                role="tab"
+                :aria-selected="viewMode === 'ask'"
+                @click="viewMode = 'ask'"
+              >
+                资料查询
+              </button>
+            </div>
             <div class="panel-actions">
               <el-button
-                v-if="messages.length > 0"
+                v-if="viewMode === 'reply' && messages.length > 0"
                 size="small"
                 :loading="saving"
                 :disabled="saving"
@@ -79,7 +101,7 @@
                 class="icon-btn"
                 title="清空当前对话"
                 aria-label="清空当前对话"
-                :disabled="isEmptyConversation"
+                :disabled="viewMode === 'reply' ? isEmptyConversation : askEntries.length === 0 && !askLoading"
                 @click="handleClearChat"
               >
                 <el-icon :size="15"><RefreshLeft /></el-icon>
@@ -96,6 +118,7 @@
 
         <!-- Chat canvas -->
         <div ref="chatArea" class="chat-canvas">
+          <template v-if="viewMode === 'reply'">
           <div v-if="messages.length === 0 && !loading" class="chat-empty">
             <svg class="empty-lane" viewBox="0 0 132 60" fill="none" aria-hidden="true">
               <path
@@ -152,10 +175,137 @@
               <span class="typing-dots"><span></span><span></span><span></span></span>
             </div>
           </div>
+          </template>
+
+          <!-- Ask / read-only tools mode -->
+          <template v-else>
+            <div v-if="askEntries.length === 0 && !askLoading" class="chat-empty">
+              <svg class="empty-lane" viewBox="0 0 132 60" fill="none" aria-hidden="true">
+                <path
+                  d="M8 46c24 0 24-32 54-32s30 32 62 32"
+                  stroke="var(--line-strong)"
+                  stroke-width="1.2"
+                  stroke-dasharray="3 5"
+                  stroke-linecap="round"
+                />
+                <circle cx="8" cy="46" r="2.6" fill="var(--accent)" />
+                <circle cx="62" cy="14" r="2.6" fill="var(--seal)" />
+                <circle cx="124" cy="46" r="2.6" fill="var(--faint)" />
+              </svg>
+              <h2 class="empty-title">查资料、约定和提醒</h2>
+              <p class="empty-desc">
+                只读查询当前联系人的记忆与已存提醒。创建提醒会先给你看提案，点确认后才会写入。
+              </p>
+              <div v-if="selectedContact" class="empty-examples">
+                <span class="empty-examples-label">试 着 问</span>
+                <div class="example-chips">
+                  <button
+                    v-for="line in ASK_EXAMPLES"
+                    :key="line"
+                    type="button"
+                    class="example-chip"
+                    @click="applyDraft(line)"
+                  >
+                    {{ line }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <template v-for="entry in askEntries" :key="entry.id">
+              <div class="msg-row is-self">
+                <MonogramAvatar name="我" :size="30" />
+                <div class="msg-stack">
+                  <div class="bubble self-bubble">
+                    <p class="bubble-content">{{ entry.question }}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="msg-row">
+                <MonogramAvatar :name="selectedContact?.name" :size="30" />
+                <div class="msg-stack ask-answer-stack">
+                  <div class="bubble contact-bubble ask-answer-bubble">
+                    <p v-if="entry.error" class="ask-error">{{ entry.error }}</p>
+                    <p v-else class="bubble-content">{{ entry.answer }}</p>
+                  </div>
+                  <div v-if="entry.toolCalls.length" class="ask-tools">
+                    <span class="ask-tools-label">调用工具</span>
+                    <span
+                      v-for="(t, i) in entry.toolCalls"
+                      :key="`${i}-${t.tool}`"
+                      class="ask-tool-chip"
+                      :title="`${t.tool}(${t.args}) → ${t.resultSummary}`"
+                    >
+                      {{ toolLabel(t.tool) }}
+                    </span>
+                  </div>
+                  <div v-if="entry.proposals.length" class="proposal-list">
+                    <article
+                      v-for="(p, i) in entry.proposals"
+                      :key="`${i}-${p.title}-${p.eventTime}`"
+                      class="proposal-card"
+                    >
+                      <div class="proposal-head">
+                        <span class="proposal-title">提醒提案：{{ p.title }}</span>
+                        <span
+                          class="proposal-badge"
+                          :class="{
+                            'is-done': entry.proposalState[i] === 'created',
+                            'is-muted': entry.proposalState[i] === 'dismissed',
+                          }"
+                        >
+                          {{
+                            entry.proposalState[i] === 'created'
+                              ? '已创建'
+                              : entry.proposalState[i] === 'dismissed'
+                                ? '已忽略'
+                                : '需确认'
+                          }}
+                        </span>
+                      </div>
+                      <p class="proposal-time">
+                        事件：{{ formatDateTime(p.eventTime) }} · 提醒：{{ formatDateTime(p.remindAt) }}
+                      </p>
+                      <p v-if="p.sourceText" class="proposal-source">依据：{{ p.sourceText }}</p>
+                      <div class="proposal-actions">
+                        <template v-if="entry.proposalState[i] === 'created'">
+                          <span class="proposal-result is-created">已创建提醒</span>
+                        </template>
+                        <template v-else-if="entry.proposalState[i] === 'dismissed'">
+                          <span class="proposal-result">已忽略</span>
+                        </template>
+                        <template v-else>
+                          <el-button
+                            size="small"
+                            type="primary"
+                            :loading="creatingProposal === `${entry.id}-${i}`"
+                            :disabled="creatingProposal === `${entry.id}-${i}`"
+                            @click="confirmProposal(entry, i)"
+                          >
+                            确认创建
+                          </el-button>
+                          <el-button size="small" text @click="dismissProposal(entry, i)">
+                            忽略
+                          </el-button>
+                        </template>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </template>
+
+            <div v-if="askLoading" class="msg-row">
+              <MonogramAvatar :name="selectedContact?.name" :size="30" />
+              <div class="bubble contact-bubble typing-bubble">
+                <span class="typing-dots"><span></span><span></span><span></span></span>
+              </div>
+            </div>
+          </template>
         </div>
 
         <!-- Inline error -->
-        <div v-if="error" class="inline-error" role="alert">
+        <div v-if="viewMode === 'reply' && error" class="inline-error" role="alert">
           <el-icon :size="14"><WarningFilled /></el-icon>
           <span class="inline-error-text">{{ error }}</span>
           <button
@@ -169,7 +319,7 @@
         </div>
 
         <!-- Suggestions + new topics -->
-        <section v-if="showSuggestionArea" class="suggest-panel" aria-label="军师建议">
+        <section v-if="viewMode === 'reply' && showSuggestionArea" class="suggest-panel" aria-label="军师建议">
           <template v-if="showSuggestions">
             <div class="suggest-head">
               <span class="suggest-title">军师建议</span>
@@ -214,6 +364,48 @@
           </div>
         </section>
 
+        <!-- Evidence citations -->
+        <section v-if="viewMode === 'reply' && showEvidenceArea" class="evidence-panel" aria-label="参考依据">
+          <div class="evidence-head">
+            <span class="evidence-title">参考依据</span>
+            <span class="evidence-meta">
+              {{ intentLabel }} · {{ evidenceModeLabel }}<template v-if="retrieval?.rerankApplied"> · 已重排</template>
+              · {{ citations.length }} 条记忆
+              <template v-if="retrieval?.rerankReason">
+                · {{ retrieval.rerankReason }}
+              </template>
+              <template v-if="retrieval?.effectiveMode !== 'hybrid' && retrieval?.semanticReason">
+                · {{ retrieval.semanticReason }}
+              </template>
+            </span>
+          </div>
+          <p v-if="citations.length === 0" class="evidence-empty">
+            没有找到可引用的历史记忆，本次建议未参考过往记录。
+          </p>
+          <ul v-else class="evidence-list">
+            <li v-for="c in citations" :key="c.id" class="evidence-item">
+              <div class="evidence-row">
+                <span class="evidence-id tabular">记忆 #{{ c.id }}</span>
+                <span class="evidence-cat">{{ categoryMeta(c.category).label }}</span>
+                <span class="evidence-match">{{ matchedByLabel(c.matchedBy) }}</span>
+              </div>
+              <p class="evidence-content">{{ c.content }}</p>
+              <details v-if="c.sources && c.sources.length" class="evidence-sources">
+                <summary>引用原文 {{ c.sources.length }} 条</summary>
+                <ul class="evidence-source-list">
+                  <li v-for="s in c.sources" :key="s.id" class="evidence-source">
+                    <div class="evidence-source-meta">
+                      <span class="evidence-source-speaker">{{ s.speaker === 'self' ? '我' : s.speaker }}</span>
+                      <span class="evidence-source-time tabular">{{ formatDateTime(s.rawTime) }}</span>
+                    </div>
+                    <p class="evidence-source-text">{{ s.content }}</p>
+                  </li>
+                </ul>
+              </details>
+            </li>
+          </ul>
+        </section>
+
         <!-- Composer -->
         <footer class="composer">
           <div class="composer-shell" :class="{ 'is-focused': composerFocused }">
@@ -222,17 +414,37 @@
               v-model="inputText"
               class="composer-input"
               rows="2"
-              placeholder="输入对方说的话…"
+              :placeholder="viewMode === 'ask' ? '问关于 TA 的记忆、约定，或说「提醒我…」' : '输入对方说的话…'"
               spellcheck="false"
               :disabled="!selectedContact"
-              aria-label="输入对方说的话"
+              :aria-label="viewMode === 'ask' ? '输入资料查询问题' : '输入对方说的话'"
               @focus="composerFocused = true"
               @blur="composerFocused = false"
               @keydown.enter.exact.prevent="handleSend"
             ></textarea>
+            <div v-if="viewMode === 'reply'" class="need-row" role="group" aria-label="本次需求">
+              <span class="need-label">需求</span>
+              <button
+                v-for="n in NEED_OPTIONS"
+                :key="n.value"
+                type="button"
+                class="need-chip"
+                :class="{ 'is-active': need === n.value }"
+                :aria-pressed="need === n.value"
+                @click="need = n.value"
+              >
+                {{ n.label }}
+              </button>
+              <span class="need-hint">{{ needHint }}</span>
+            </div>
             <div class="composer-bar">
               <span class="composer-hint">Enter 发送 · Shift+Enter 换行</span>
-              <el-button type="primary" :loading="loading" :disabled="!canSend" @click="handleSend">
+              <el-button
+                type="primary"
+                :loading="viewMode === 'ask' ? askLoading : loading"
+                :disabled="!canSend"
+                @click="handleSend"
+              >
                 发送
               </el-button>
             </div>
@@ -250,14 +462,20 @@ import { EditPen, RefreshLeft, Search, WarningFilled } from '@element-plus/icons
 import { ElMessage, ElMessageBox } from 'element-plus'
 import api from '@/api'
 import {
+  askAdvisor,
   saveConversation,
   suggestAdvisor,
+  type AdvisorToolCall,
+  type AdvisorRetrievalInfo,
   type AdvisorReply,
   type ConversationMessage,
+  type MemoryCitation,
   type NewTopic,
+  type ReminderProposal,
 } from '@/api/advisor'
+import { createReminder } from '@/api/reminders'
 import { getAiSettings } from '@/api/settings'
-import { platformLabel } from '@/utils/presentation'
+import { categoryMeta, formatDateTime, platformLabel } from '@/utils/presentation'
 import MonogramAvatar from '@/components/MonogramAvatar.vue'
 
 // ── Types ──────────────────────────────────────────────────────────
@@ -275,9 +493,33 @@ interface ChatMessage {
   rawTime: Date
 }
 
+interface AskEntry {
+  id: string
+  question: string
+  answer: string
+  error: string
+  toolCalls: AdvisorToolCall[]
+  proposals: ReminderProposal[]
+  proposalState: Record<number, 'created' | 'dismissed'>
+}
+
 // ── Constants ──────────────────────────────────────────────────────
 
 const EXAMPLE_LINES = ['周末有空吗？', '我最近有点累', '你还记得上次说的那件事吗？']
+const ASK_EXAMPLES = ['她有什么约定？', '她喜欢吃什么？', '提醒我 12月25日晚上7点给她带咖啡']
+
+const NEED_OPTIONS = [
+  { value: 'auto' as const, label: '自动' },
+  { value: 'chat' as const, label: '闲聊' },
+  { value: 'fact' as const, label: '查事实' },
+  { value: 'reply' as const, label: '生成回复' },
+]
+
+const INTENT_LABELS: Record<string, string> = {
+  chat: '闲聊',
+  fact: '查事实',
+  reply: '生成回复',
+}
 
 const STYLE_LABELS: Record<string, string> = {
   default: '默认',
@@ -304,9 +546,16 @@ const contactOptions = ref<ContactOption[]>([])
 const selectedContact = ref<ContactOption | null>(null)
 const contactQuery = ref('')
 const messages = ref<ChatMessage[]>([])
+const viewMode = ref<'reply' | 'ask'>('reply')
+const askEntries = ref<AskEntry[]>([])
+const askLoading = ref(false)
+const creatingProposal = ref('')
 const currentSuggestions = ref<AdvisorReply[]>([])
 const newTopics = ref<NewTopic[]>([])
+const citations = ref<MemoryCitation[]>([])
+const retrieval = ref<AdvisorRetrievalInfo | null>(null)
 const inputText = ref('')
+const need = ref<'auto' | 'chat' | 'fact' | 'reply'>('auto')
 const loading = ref(false)
 const saving = ref(false)
 const error = ref('')
@@ -315,6 +564,7 @@ const composerRef = ref<HTMLTextAreaElement | null>(null)
 const composerFocused = ref(false)
 const advisorStyle = ref('default')
 let suggestToken = 0
+let askToken = 0
 
 // ── Computed ───────────────────────────────────────────────────────
 
@@ -339,14 +589,48 @@ const showSuggestions = computed(() => currentSuggestions.value.length > 0 && !l
 const visibleSuggestions = computed(() => currentSuggestions.value.slice(0, 3))
 const showNewTopics = computed(() => newTopics.value.length > 0 && !loading.value)
 const showSuggestionArea = computed(() => showSuggestions.value || showNewTopics.value)
+const showEvidenceArea = computed(
+  () => !loading.value && retrieval.value !== null && (showSuggestionArea.value || citations.value.length > 0)
+)
+const evidenceModeLabel = computed(() => {
+  const mode = retrieval.value?.effectiveMode
+  if (mode === 'hybrid') return '混合检索'
+  if (mode === 'semantic') return '语义检索'
+  if (!retrieval.value?.semanticActive) return '仅全文检索'
+  return '全文检索'
+})
+
+const intentLabel = computed(() => {
+  const intent = retrieval.value?.intent
+  return intent ? (INTENT_LABELS[intent] || '生成回复') : '生成回复'
+})
+
+const needHint = computed(() => {
+  if (need.value === 'chat') return '轻松接话，不强行翻记忆'
+  if (need.value === 'fact') return '准确查证，需要在设置开启重排'
+  if (need.value === 'reply') return '结合记忆生成回复'
+  return '自动识别闲聊 / 查事实 / 生成回复'
+})
+
+function matchedByLabel(matchedBy?: string): string {
+  if (matchedBy === 'fulltext+semantic') return '全文 + 语义'
+  if (matchedBy === 'semantic') return '语义命中'
+  if (matchedBy === 'fulltext') return '全文命中'
+  return '融合命中'
+}
 
 const canSend = computed(
-  () => selectedContact.value !== null && inputText.value.trim().length > 0 && !loading.value
+  () =>
+    selectedContact.value !== null &&
+    inputText.value.trim().length > 0 &&
+    !loading.value &&
+    !askLoading.value
 )
 
 const isEmptyConversation = computed(
   () =>
     messages.value.length === 0 &&
+    askEntries.value.length === 0 &&
     currentSuggestions.value.length === 0 &&
     newTopics.value.length === 0 &&
     !inputText.value.trim()
@@ -392,7 +676,7 @@ onMounted(async () => {
 })
 
 onBeforeRouteLeave(async () => {
-  if (messages.value.length === 0) return true
+  if (messages.value.length === 0 && askEntries.value.length === 0) return true
   try {
     await ElMessageBox.confirm(
       '当前对话未保存，离开将清空聊天记录。确定离开？',
@@ -434,6 +718,16 @@ function styleTone(style: string) {
   return STYLE_TONES[style] || { background: 'var(--wash)', color: 'var(--muted)' }
 }
 
+function toolLabel(tool: string): string {
+  const labels: Record<string, string> = {
+    search_contact_memories: '记忆检索',
+    list_contact_agreements: '约定与提醒',
+    get_contact_profile: '联系人资料',
+    propose_reminder: '生成提醒提案',
+  }
+  return labels[tool] || tool
+}
+
 // Deep link from ContactDetailView: /advisor?contactId=123
 function selectContactFromQuery() {
   const raw = route.query.contactId
@@ -447,10 +741,16 @@ function selectContactFromQuery() {
 
 function resetConversation() {
   suggestToken++
+  askToken++
   loading.value = false
+  askLoading.value = false
+  creatingProposal.value = ''
   messages.value = []
+  askEntries.value = []
   currentSuggestions.value = []
   newTopics.value = []
+  citations.value = []
+  retrieval.value = null
   inputText.value = ''
   error.value = ''
 }
@@ -468,7 +768,7 @@ function switchTo(contact: ContactOption) {
 // leaves the previous contact in place.
 function handleContactChange(next: ContactOption) {
   if (next.id === selectedContact.value?.id) return
-  if (messages.value.length > 0) {
+  if (messages.value.length > 0 || askEntries.value.length > 0) {
     ElMessageBox.confirm(
       '当前对话未保存，切换联系人将清空聊天记录。确定切换？',
       '提示',
@@ -494,10 +794,13 @@ async function fetchSuggestions(lastMessage: string) {
       contactId: contact.id,
       lastMessage,
       recentContext: buildRecentContext(),
+      need: need.value,
     })
     if (token !== suggestToken) return
     currentSuggestions.value = result.replies || []
     newTopics.value = result.newTopics || []
+    citations.value = result.memories || []
+    retrieval.value = result.retrieval || null
     if (currentSuggestions.value.length === 0 && newTopics.value.length === 0) {
       ElMessage.info('没有生成回复建议')
     }
@@ -506,6 +809,8 @@ async function fetchSuggestions(lastMessage: string) {
     error.value = e?.response?.data?.message || e?.message || '请求失败'
     currentSuggestions.value = []
     newTopics.value = []
+    citations.value = []
+    retrieval.value = null
   } finally {
     if (token === suggestToken) {
       loading.value = false
@@ -519,6 +824,13 @@ async function handleSend() {
 
   const content = inputText.value.trim()
   inputText.value = ''
+
+  if (viewMode.value === 'ask') {
+    await scrollToBottom()
+    await askQuestion(content)
+    return
+  }
+
   currentSuggestions.value = []
   newTopics.value = []
   error.value = ''
@@ -531,6 +843,76 @@ async function handleSend() {
   })
   await scrollToBottom()
   await fetchSuggestions(content)
+}
+
+async function askQuestion(question: string) {
+  if (!selectedContact.value) return
+  const contact = selectedContact.value
+  const token = ++askToken
+  askLoading.value = true
+  try {
+    const result = await askAdvisor({ contactId: contact.id, question })
+    if (token !== askToken) return
+    askEntries.value.push({
+      id: uid(),
+      question,
+      answer: result.answer || '',
+      error: result.error || '',
+      toolCalls: result.toolCalls || [],
+      proposals: result.reminderProposals || [],
+      proposalState: {},
+    })
+  } catch (e: any) {
+    if (token !== askToken) return
+    askEntries.value.push({
+      id: uid(),
+      question,
+      answer: '',
+      error: e?.response?.data?.message || e?.message || '查询失败',
+      toolCalls: [],
+      proposals: [],
+      proposalState: {},
+    })
+  } finally {
+    if (token === askToken) {
+      askLoading.value = false
+      await scrollToBottom()
+    }
+  }
+}
+
+async function confirmProposal(entry: AskEntry, index: number) {
+  if (!selectedContact.value) return
+  const proposal = entry.proposals[index]
+  if (!proposal) return
+  if (new Date(proposal.eventTime).getTime() <= Date.now()) {
+    ElMessage.warning('事件时间已过去，请重新提问生成新的提案')
+    return
+  }
+  if (new Date(proposal.remindAt).getTime() <= Date.now()) {
+    ElMessage.warning('提醒时间已过，请重新提问生成新的提案')
+    return
+  }
+  const key = `${entry.id}-${index}`
+  creatingProposal.value = key
+  try {
+    await createReminder({
+      contactId: proposal.contactId,
+      title: proposal.title,
+      eventTime: proposal.eventTime,
+      remindAt: proposal.remindAt,
+    })
+    entry.proposalState[index] = 'created'
+    ElMessage.success('提醒已创建，可在提醒页查看')
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.error || e?.response?.data?.message || e?.message || '创建提醒失败')
+  } finally {
+    if (creatingProposal.value === key) creatingProposal.value = ''
+  }
+}
+
+function dismissProposal(entry: AskEntry, index: number) {
+  entry.proposalState[index] = 'dismissed'
 }
 
 // Retry requests suggestions for the last contact message again, without
@@ -565,7 +947,13 @@ function applyTopic(topic: NewTopic) {
 }
 
 async function handleClearChat() {
-  if (isEmptyConversation.value) return
+  if (
+    viewMode.value === 'ask'
+      ? askEntries.value.length === 0 && !askLoading.value
+      : isEmptyConversation.value
+  ) {
+    return
+  }
   try {
     await ElMessageBox.confirm('清空当前对话？已输入的内容不会保存。', '清空对话', {
       confirmButtonText: '清空',
@@ -867,6 +1255,42 @@ async function handleSave() {
   flex-shrink: 0;
 }
 
+.mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--paper);
+  flex-shrink: 0;
+}
+
+.mode-btn {
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mode-btn:hover {
+  color: var(--ink-2);
+}
+
+.mode-btn.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(27, 26, 22, 0.08);
+}
+
 .icon-btn {
   display: grid;
   place-items: center;
@@ -993,6 +1417,132 @@ async function handleSave() {
   display: flex;
   align-items: flex-start;
   gap: 8px;
+}
+
+/* ── Ask / tools mode ─────────────────────────────────────── */
+
+.ask-answer-stack {
+  max-width: min(82%, 640px);
+}
+
+.ask-answer-bubble {
+  max-width: 100%;
+}
+
+.ask-error {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--seal);
+}
+
+.ask-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.ask-tools-label {
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--faint);
+}
+
+.ask-tool-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.proposal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.proposal-card {
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.proposal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.proposal-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.proposal-badge {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--cat-promise-tint);
+  color: var(--cat-promise);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.proposal-badge.is-done {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.proposal-badge.is-muted {
+  background: var(--wash);
+  color: var(--muted);
+}
+
+.proposal-time {
+  margin-top: 5px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.proposal-source {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.proposal-result {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.proposal-result.is-created {
+  color: var(--cat-promise);
+  font-weight: 600;
 }
 
 .msg-row.is-self {
@@ -1333,6 +1883,144 @@ async function handleSave() {
   color: var(--faint);
 }
 
+/* ── Evidence citations ────────────────────────────────────── */
+
+.evidence-panel {
+  flex-shrink: 0;
+  max-height: 26%;
+  overflow-y: auto;
+  padding: 10px 16px 12px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+.evidence-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.evidence-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.evidence-meta {
+  font-size: 10.5px;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evidence-empty {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence-item {
+  padding: 8px 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+}
+
+.evidence-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.evidence-id {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.evidence-cat,
+.evidence-match {
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--wash);
+  color: var(--muted);
+}
+
+.evidence-content {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.evidence-sources {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.evidence-sources summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.evidence-source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence-source {
+  padding: 6px 8px;
+  border-left: 2px solid var(--line-strong);
+  background: var(--bg);
+}
+
+.evidence-source-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.evidence-source-speaker {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.evidence-source-time {
+  font-size: 10px;
+  color: var(--faint);
+}
+
+.evidence-source-text {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 /* ── Composer ──────────────────────────────────────────────── */
 
 .composer {
@@ -1385,6 +2073,53 @@ async function handleSave() {
   justify-content: space-between;
   gap: 10px;
   padding: 4px 8px 8px 12px;
+}
+
+.need-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px 10px 0 12px;
+}
+
+.need-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+  margin-right: 2px;
+}
+
+.need-chip {
+  height: 23px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.need-chip:hover {
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+
+.need-chip.is-active {
+  border-color: rgba(45, 63, 158, 0.45);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.need-hint {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--faint);
 }
 
 .composer-hint {
@@ -1555,6 +2290,14 @@ async function handleSave() {
 
   .composer-bar {
     padding: 2px 6px 6px 10px;
+  }
+
+  .need-row {
+    padding: 4px 8px 0 10px;
+  }
+
+  .need-hint {
+    display: none;
   }
 
   .composer-bar :deep(.el-button) {

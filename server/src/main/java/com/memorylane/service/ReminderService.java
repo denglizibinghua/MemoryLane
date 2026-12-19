@@ -9,6 +9,7 @@ import com.memorylane.repository.MemoryRepository;
 import com.memorylane.repository.ReminderRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -87,7 +88,9 @@ public class ReminderService {
                 .eventTime(parsed.eventTime())
                 .remindAt(remindAt)
                 .sourceText(parsed.sourceText())
-                .status("confirmed")
+                // Auto-detected reminders wait for the user to confirm in the UI;
+                // only confirmed reminders are triggered by the scheduler.
+                .status("pending")
                 .build();
 
         try {
@@ -124,8 +127,9 @@ public class ReminderService {
         } else if (status != null) {
             reminders = reminderRepository.findByStatusOrderByRemindAtAsc(status);
         } else {
-            reminders = new ArrayList<>(reminderRepository.findByStatusOrderByRemindAtAsc("confirmed"));
-            reminders.addAll(reminderRepository.findByStatusOrderByRemindAtAsc("triggered"));
+            // Default "all" view must include pending (needs user confirmation) and
+            // dismissed rows so the reminders page filters/counts match what exists.
+            reminders = new ArrayList<>(reminderRepository.findAll(Sort.by(Sort.Direction.ASC, "remindAt")));
         }
         return reminders.stream().map(ReminderDTO::from).toList();
     }

@@ -9,16 +9,21 @@ import com.memorylane.repository.ContactRepository;
 import com.memorylane.repository.UserProfileRepository;
 import com.memorylane.retrieval.SearchResult;
 import com.memorylane.retrieval.SearchService;
+import com.memorylane.retrieval.SearchService.SearchResponse;
+import com.memorylane.service.MemoryEvidenceService.MemoryCitation;
+import com.memorylane.service.AdvisorIntentClassifier.Intent;
+import com.memorylane.service.MemoryRerankService.RerankResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -36,6 +41,9 @@ public class AdvisorService {
 
     private static final int TOP_MEMORIES = 10;
     private static final int MAX_MEMORY_CONTENT_LENGTH = 250;
+    private static final int MAX_CONTEXT_MESSAGES = 8;
+    private static final int MAX_CONTEXT_CHARS = 2000;
+    private static final int MAX_CONTEXT_MESSAGE_CHARS = 300;
 
     /**
      * Style-specific personality injection — prepended to the base system prompt.
@@ -62,6 +70,8 @@ public class AdvisorService {
     private final ChatClient chatClient;
     private final PromptTemplateService promptTemplateService;
     private final SearchService searchService;
+    private final MemoryEvidenceService evidenceService;
+    private final MemoryRerankService rerankService;
     private final ContactRepository contactRepository;
     private final UserProfileRepository profileRepository;
     private final AiSettingsRepository aiSettingsRepository;
@@ -70,12 +80,16 @@ public class AdvisorService {
     public AdvisorService(ChatClient.Builder builder,
                           PromptTemplateService promptTemplateService,
                           SearchService searchService,
+                          MemoryEvidenceService evidenceService,
+                          MemoryRerankService rerankService,
                           ContactRepository contactRepository,
                           UserProfileRepository profileRepository,
                           AiSettingsRepository aiSettingsRepository,
                           ObjectMapper objectMapper) {
         this.promptTemplateService = promptTemplateService;
         this.searchService = searchService;
+        this.evidenceService = evidenceService;
+        this.rerankService = rerankService;
         this.contactRepository = contactRepository;
         this.profileRepository = profileRepository;
         this.aiSettingsRepository = aiSettingsRepository;
@@ -92,27 +106,65 @@ public class AdvisorService {
      * @return 回复建议与话题建议；LLM 调用或解析失败时返回空列表结果
      */
     public SuggestResult suggest(Long contactId, String lastMessage, List<String> recentContext) {
+        return suggest(contactId, lastMessage, recentContext, null);
+    }
+
+    /**
+     * 生成回复建议，并按需求（闲聊 / 查事实 / 生成回复）路由检索策略。
+     *
+     * @param requestedNeed auto（默认）/ chat / fact / reply；null 等同 auto
+     */
+    public SuggestResult suggest(Long contactId, String lastMessage,
+                                 List<String> recentContext, String requestedNeed) {
         String contactName = contactRepository.findById(contactId)
                 .map(Contact::getName)
-                .orElse("对方");
+                .orElseThrow(() -> new IllegalArgumentException("联系人不存在"));
 
         String profileSection = buildProfileSection();
+        Intent intent = AdvisorIntentClassifier.resolve(requestedNeed, lastMessage, recentContext);
 
-        List<SearchResult> memories = searchService.keywordSearch(lastMessage, contactId).stream()
-                .sorted(Comparator.comparingDouble(SearchResult::score).reversed())
-                .limit(TOP_MEMORIES)
+        // Keep the hybrid RRF order exactly as returned — never re-sort by raw per-source scores.
+        SearchResponse searchResponse = searchService.search(lastMessage, contactId, "hybrid");
+        int candidateLimit = intent == Intent.FACT ? 15 : (intent == Intent.CHAT ? 5 : TOP_MEMORIES);
+        List<SearchResult> candidates = searchResponse.results().stream()
+                .limit(candidateLimit)
                 .toList();
+        List<SearchResult> memories = candidates.stream().limit(TOP_MEMORIES).toList();
+        boolean rerankApplied = false;
+        String rerankReason = null;
+        boolean factRerankEnabled = aiSettingsRepository.findFirst()
+                .map(s -> Boolean.TRUE.equals(s.getFactRerankEnabled()))
+                .orElse(false);
+        if (intent == Intent.FACT && factRerankEnabled && !candidates.isEmpty()) {
+            RerankResult reranked = rerankService.rerank(lastMessage, candidates);
+            memories = reranked.results().stream().limit(TOP_MEMORIES).toList();
+            rerankApplied = reranked.applied();
+            rerankReason = reranked.reason();
+            log.info("Advisor fact rerank applied={}, reason={}, candidates={}, kept={}, latencyMs={}",
+                    reranked.applied(), reranked.reason(), reranked.candidateCount(),
+                    reranked.keptCount(), reranked.latencyMs());
+        }
+        List<MemoryCitation> citations = evidenceService.buildCitations(memories);
+        RetrievalInfo retrieval = new RetrievalInfo(
+                searchResponse.requestedMode(),
+                searchResponse.effectiveMode(),
+                searchResponse.semantic() != null && searchResponse.semantic().active(),
+                searchResponse.semantic() != null ? searchResponse.semantic().reason() : null,
+                candidates.size(),
+                memories.size(),
+                searchResponse.latencyMs(),
+                intent.name().toLowerCase(),
+                rerankApplied,
+                rerankReason);
 
         String memoriesText = memories.isEmpty()
-                ? "（暂无相关记忆）"
+                ? "（没有检索到与当前消息相关的有效历史记忆）"
                 : memories.stream()
-                        .map(m -> String.format("- [%s] %s (置信度 %.2f)",
-                                m.type(), sanitizeMemoryContent(m.content()), m.score()))
+                        .map(m -> String.format("- [记忆#%d][%s] %s (相关度 %.3f)",
+                                m.id(), m.category(), sanitizeMemoryContent(m.content()), m.score()))
                         .collect(Collectors.joining("\n"));
 
-        List<String> safeContext = (recentContext == null)
-                ? List.of()
-                : recentContext.stream().filter(Objects::nonNull).toList();
+        List<String> safeContext = trimContext(recentContext);
         String contextText = safeContext.isEmpty()
                 ? "（无）"
                 : String.join("\n", safeContext);
@@ -125,7 +177,20 @@ public class AdvisorService {
         String personality = STYLE_PERSONALITY.getOrDefault(
                 aiSettingsRepository.findFirst().map(s -> s.getAdvisorStyle()).orElse("default"),
                 "");
-        String systemPrompt = (personality + basePrompt).replace("{userName}", userName);
+        String evidenceRule = memories.isEmpty()
+                ? "\n\n补充规则：本次没有检索到相关历史记忆。不要编造对方过去的经历、偏好、约定或事件；"
+                  + "回复建议只基于当前对话，并在 reason 中注明「无相关记忆依据」。"
+                : "\n\n补充规则：只能依据上方列出的「相关历史记忆」和当前对话作答；不要编造未列出的细节，"
+                  + "reason 中请用「记忆#编号」注明参考了哪条记忆。证据不足时直接说明，不要猜测。";
+        String intentRule = switch (intent) {
+            case CHAT -> "\n\n本次需求识别为「闲聊」：自然接话、表达关心或顺着话题聊即可，不必强行引用记忆；"
+                    + "若引用某条记忆，仍须用「记忆#编号」注明。";
+            case FACT -> "\n\n本次需求识别为「查事实」：直接、准确地回答关于对方的提问；"
+                    + "记忆中没有答案就明确说不知道，不要猜测；引用须用「记忆#编号」注明。";
+            case REPLY -> "";
+        };
+        String systemPrompt = (personality + basePrompt).replace("{userName}", userName)
+                + evidenceRule + intentRule;
         String userTemplate = promptTemplateService.getTemplate("advisor.user");
         String userPrompt = userTemplate
                 .replace("{contactName}", contactName)
@@ -133,7 +198,9 @@ public class AdvisorService {
                 .replace("{context}", contextText)
                 .replace("{lastMessage}", lastMessage)
                 .replace("{memories}", memoriesText);
-        log.info("Advisor suggest for contact={}, memories={}", contactId, memories.size());
+        log.info("Advisor suggest contact={}, intent={}, effectiveMode={}, memories={} ids={}, latencyMs={}",
+                contactId, intent, searchResponse.effectiveMode(), memories.size(),
+                memories.stream().map(SearchResult::id).toList(), searchResponse.latencyMs());
 
         try {
             String response = chatClient.prompt()
@@ -141,22 +208,82 @@ public class AdvisorService {
                     .user(u -> u.text(userPrompt))
                     .call().content();
             log.info("Advisor response: {}", response);
-            return parseSuggest(response);
+            return parseSuggest(response, citations, retrieval);
         } catch (Exception e) {
             log.error("Advisor suggest failed for contact={}", contactId, e);
-            return new SuggestResult(List.of(), List.of());
+            // No suggestions were produced: never present unfiltered candidate memories as evidence.
+            return new SuggestResult(List.of(), List.of(), List.of(), retrieval);
         }
     }
 
-    private SuggestResult parseSuggest(String response) {
+    private List<String> trimContext(List<String> recentContext) {
+        if (recentContext == null || recentContext.isEmpty()) return List.of();
+        List<String> cleaned = recentContext.stream()
+                .filter(Objects::nonNull)
+                .map(s -> s.replace('\n', ' ').replace('\r', ' ').trim())
+                .filter(s -> !s.isEmpty())
+                .map(s -> s.length() > MAX_CONTEXT_MESSAGE_CHARS
+                        ? s.substring(0, MAX_CONTEXT_MESSAGE_CHARS) + "…" : s)
+                .toList();
+        int from = Math.max(0, cleaned.size() - MAX_CONTEXT_MESSAGES);
+        List<String> recent = new ArrayList<>(cleaned.subList(from, cleaned.size()));
+        List<String> keptNewestFirst = new ArrayList<>();
+        int total = 0;
+        for (int i = recent.size() - 1; i >= 0; i--) {
+            String line = recent.get(i);
+            if (total + line.length() > MAX_CONTEXT_CHARS && !keptNewestFirst.isEmpty()) break;
+            keptNewestFirst.add(line);
+            total += line.length();
+        }
+        java.util.Collections.reverse(keptNewestFirst);
+        return keptNewestFirst;
+    }
+
+    private SuggestResult parseSuggest(String response, List<MemoryCitation> citations, RetrievalInfo retrieval) {
         try {
             Map<String, Object> root = objectMapper.readValue(
                     extractJson(response), new TypeReference<>() {});
-            return new SuggestResult(parseReplies(root.get("replies")), parseTopics(root.get("newTopics")));
+            List<Reply> replies = parseReplies(root.get("replies"));
+            List<Topic> topics = parseTopics(root.get("newTopics"));
+            return new SuggestResult(replies, topics, filterCitedMemories(citations, replies, topics), retrieval);
         } catch (Exception e) {
             log.warn("Failed to parse advisor JSON: {}", response, e);
-            return new SuggestResult(List.of(), List.of());
+            return new SuggestResult(List.of(), List.of(), List.of(), retrieval);
         }
+    }
+
+    /**
+     * Keep citations that the generated suggestions actually reference by "记忆#id".
+     * If the model follows the prompt but cites nothing (common when the question has no
+     * real evidence and only weak semantic neighbours were retrieved), return none so the
+     * UI does not present unrelated memories as evidence. If no citation syntax is found
+     * anywhere but full-text hits existed, fall back to those direct hits.
+     */
+    private List<MemoryCitation> filterCitedMemories(List<MemoryCitation> citations,
+                                                     List<Reply> replies, List<Topic> topics) {
+        if (citations == null || citations.isEmpty()) return List.of();
+        StringBuilder reasons = new StringBuilder();
+        for (Reply r : replies) {
+            if (r.reason() != null) reasons.append(r.reason()).append('\n');
+        }
+        for (Topic t : topics) {
+            if (t.reason() != null) reasons.append(t.reason()).append('\n');
+        }
+        Set<Long> cited = new LinkedHashSet<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("记忆#(\\d+)").matcher(reasons);
+        while (m.find()) {
+            try { cited.add(Long.parseLong(m.group(1))); } catch (NumberFormatException ignored) {}
+        }
+        if (!cited.isEmpty()) {
+            List<MemoryCitation> filtered = citations.stream()
+                    .filter(c -> cited.contains(c.id()))
+                    .toList();
+            if (!filtered.isEmpty()) return filtered;
+        }
+        List<MemoryCitation> directHits = citations.stream()
+                .filter(c -> c.matchedBy() != null && c.matchedBy().contains("fulltext"))
+                .toList();
+        return directHits.isEmpty() ? List.of() : directHits;
     }
 
     @SuppressWarnings("unchecked")
@@ -246,5 +373,26 @@ public class AdvisorService {
 
     public record Reply(String style, String content, String reason) {}
     public record Topic(String content, String reason) {}
-    public record SuggestResult(List<Reply> replies, List<Topic> newTopics) {}
+    public record RetrievalInfo(
+            String requestedMode,
+            String effectiveMode,
+            boolean semanticActive,
+            String semanticReason,
+            int candidateCount,
+            int memoryCount,
+            long latencyMs,
+            String intent,
+            boolean rerankApplied,
+            String rerankReason
+    ) {}
+    public record SuggestResult(
+            List<Reply> replies,
+            List<Topic> newTopics,
+            List<MemoryCitation> memories,
+            RetrievalInfo retrieval
+    ) {
+        public SuggestResult(List<Reply> replies, List<Topic> newTopics) {
+            this(replies, newTopics, List.of(), null);
+        }
+    }
 }

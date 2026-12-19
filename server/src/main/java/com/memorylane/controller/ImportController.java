@@ -10,7 +10,7 @@ import com.memorylane.dto.SaveConversationRequest;
 import com.memorylane.entity.Contact;
 import com.memorylane.entity.Conversation;
 import com.memorylane.entity.Message;
-import com.memorylane.memory.MemoryExtractionService;
+import com.memorylane.service.ExtractionTaskService;
 import com.memorylane.repository.ContactRepository;
 import com.memorylane.repository.ConversationRepository;
 import com.memorylane.repository.MessageRepository;
@@ -44,7 +44,7 @@ public class ImportController {
 
     private final TextPasteAdapter textPasteAdapter;
     private final ScreenshotAdapter screenshotAdapter;
-    private final MemoryExtractionService extractionService;
+    private final ExtractionTaskService extractionTaskService;
     private final ContactRepository contactRepository;
     private final ConversationRepository conversationRepository;
     private final MessageRepository messageRepository;
@@ -68,7 +68,12 @@ public class ImportController {
                 : (parsed.get(0).platform() != null ? parsed.get(0).platform() : request.platform());
 
         Set<String> speakers = new LinkedHashSet<>();
+        boolean hasSelf = false;
         for (RawMessage rm : parsed) {
+            if ("self".equals(rm.speaker()) || "我".equals(rm.speaker())) {
+                hasSelf = true;
+                continue;
+            }
             if (rm.speaker() != null && !rm.speaker().isBlank() && !"self".equals(rm.speaker())) {
                 speakers.add(rm.speaker().trim());
             }
@@ -77,7 +82,8 @@ public class ImportController {
         return ResponseEntity.ok(Map.of(
                 "platform", platform,
                 "speakers", speakers,
-                "messageCount", parsed.size()
+                "messageCount", parsed.size(),
+                "hasSelf", hasSelf
         ));
     }
 
@@ -102,7 +108,7 @@ public class ImportController {
                     if (contact != null) {
                         log.info("Triggering memory extraction for contact '{}' ({} messages)",
                                 contact.getName(), cr.messageIds().size());
-                        extractionService.extractAsync(contact, cr.messageIds());
+                        extractionTaskService.enqueue(contact.getId(), cr.messageIds());
                     }
                 }
             }
@@ -127,7 +133,8 @@ public class ImportController {
         }
 
         try {
-            String ocrText = screenshotAdapter.ocr(image);
+            com.memorylane.adapter.ScreenshotAdapter.OcrResult ocr = screenshotAdapter.ocrDetailed(image);
+            String ocrText = ocr.text();
 
             // Run preview parsing to detect platform and speakers
             List<RawMessage> parsed = textPasteAdapter.parse(ocrText, null, "auto");
@@ -135,18 +142,41 @@ public class ImportController {
                     : (parsed.get(0).platform() != null ? parsed.get(0).platform() : "auto");
 
             Set<String> speakers = new LinkedHashSet<>();
+            boolean hasSelf = false;
             for (RawMessage rm : parsed) {
+                if ("self".equals(rm.speaker()) || "我".equals(rm.speaker())) {
+                    hasSelf = true;
+                    continue;
+                }
                 if (rm.speaker() != null && !rm.speaker().isBlank() && !"self".equals(rm.speaker())) {
                     speakers.add(rm.speaker().trim());
                 }
             }
 
-            return ResponseEntity.ok(Map.of(
-                    "ocrText", ocrText,
-                    "platform", platform,
-                    "speakers", speakers,
-                    "messageCount", parsed.size()
-            ));
+            long lineCount = ocrText.lines().map(String::trim).filter(l -> !l.isEmpty()).count();
+            List<String> warnings = new ArrayList<>(ocr.warnings());
+            if (parsed.isEmpty()) {
+                warnings.add("没有解析出聊天消息，请检查文字是否为「说话人: 内容」格式，并手动校对后再导入。");
+            } else if (lineCount > 0 && parsed.size() < lineCount * 0.6) {
+                warnings.add("部分行未识别为标准消息（识别 " + parsed.size() + " 条 / " + lineCount
+                        + " 行），请校对后再导入。");
+            }
+            if (ocrText.length() < 8) {
+                warnings.add("识别出的文字过少，请确认截图清晰完整。");
+            }
+
+            Map<String, Object> body = new java.util.LinkedHashMap<>();
+            body.put("ocrText", ocrText);
+            body.put("platform", platform);
+            body.put("speakers", speakers);
+            body.put("messageCount", parsed.size());
+            body.put("hasSelf", hasSelf);
+            body.put("engine", ocr.engine());
+            body.put("lineCount", lineCount);
+            body.put("parsedCount", parsed.size());
+            body.put("needsReview", !warnings.isEmpty());
+            body.put("warnings", warnings);
+            return ResponseEntity.ok(body);
         } catch (Exception e) {
             log.error("Screenshot preview failed", e);
             return ResponseEntity.internalServerError()
@@ -192,7 +222,7 @@ public class ImportController {
                         if (contact != null) {
                             log.info("Triggering memory extraction for contact '{}' ({} messages)",
                                     contact.getName(), cr.messageIds().size());
-                            extractionService.extractAsync(contact, cr.messageIds());
+                            extractionTaskService.enqueue(contact.getId(), cr.messageIds());
                         }
                     }
                 }
@@ -283,7 +313,7 @@ public class ImportController {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    extractionService.extractAsync(contact, msgIds);
+                    extractionTaskService.enqueue(contact.getId(), msgIds);
                 }
             });
         }

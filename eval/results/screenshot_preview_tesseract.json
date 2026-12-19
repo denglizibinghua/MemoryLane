@@ -1,0 +1,13 @@
+{
+  "ocrText": "Sti\n\n周末一起去吃火锅吗?\n\n我喜欢吃火锅，\n\n但是完全不能吃辣，\n\n每次都点清汤锅。\n\n我还约了下周三一起去看摄影展。",
+  "platform": "generic",
+  "speakers": [],
+  "messageCount": 6,
+  "engine": "tesseract",
+  "lineCount": 6,
+  "parsedCount": 6,
+  "needsReview": true,
+  "warnings": [
+    "AI 识图失败（401 - {\"error\":{\"message\":\"Authentication Fails, Your api key: ****test is invalid (request_id: e3cc8111-bc50-444c-a77f-1238d1597281)\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"authentication…），已切换离线 OCR。说话人、时间和文字可能有误，请校对后再导入。"
+  ]
+}

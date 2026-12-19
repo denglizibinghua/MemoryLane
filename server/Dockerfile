@@ -9,12 +9,13 @@ RUN mvn package -DskipTests -B -q
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
-# Tesseract OCR fallback — 自动下载中文简体语言包 (~12 MB)
-RUN apk add --no-cache wget && \
+# Tesseract OCR fallback — install native engine + language packs from Alpine so
+# JNA can load libtesseract/liblept inside the container.
+RUN apk add --no-cache tesseract-ocr tesseract-ocr-data-chi_sim tesseract-ocr-data-eng && \
     mkdir -p /app/tessdata/tessdata && \
-    wget -q -O /app/tessdata/tessdata/chi_sim.traineddata \
-      https://github.com/tesseract-ocr/tessdata/raw/main/chi_sim.traineddata && \
-    apk del wget
+    cp /usr/share/tessdata/chi_sim.traineddata \
+       /usr/share/tessdata/eng.traineddata \
+       /app/tessdata/tessdata/
 
 COPY --from=build /build/target/*.jar app.jar
 

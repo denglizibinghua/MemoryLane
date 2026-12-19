@@ -1,0 +1,4832 @@
+{
+  "summary": {
+    "variant": "keywords",
+    "split": "dev",
+    "questions": 96,
+    "answerable": 83,
+    "recall@5": 1.0,
+    "mrr": 0.9498,
+    "p95_latency_ms": 2068.0,
+    "mean_latency_ms": 1325.3,
+    "avg_extra_tokens": 270.1,
+    "no_answer_any_result": "13/13",
+    "cross_contact_hits": 0,
+    "expired_hits": 0,
+    "forbidden_hits": 1,
+    "errors": 0,
+    "llm_calls": 96,
+    "llm_prompt_tokens": 8809,
+    "llm_completion_tokens": 17118,
+    "wall_seconds": 26.0
+  },
+  "rows": [
+    {
+      "id": "q001",
+      "split": "dev",
+      "category": "direct",
+      "contact": "苏晚晴",
+      "question": "周末一起吃火锅吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_hotpot_spicy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        1,
+        12,
+        7,
+        8,
+        11
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1837.42,
+      "searchMs": 18.07,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 132,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "周末 火锅 聚餐"
+      },
+      "topKeys": [
+        "su_hotpot_spicy",
+        "su_walk_photo",
+        "su_exhibition_promise",
+        "su_hangzhou_trip",
+        "su_wave_tilde"
+      ]
+    },
+    {
+      "id": "q002",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "苏晚晴",
+      "question": "她有什么忌口吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_hotpot_spicy",
+        "su_cilantro"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        2,
+        1,
+        5,
+        16,
+        17
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 955.74,
+      "searchMs": 9.44,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 101,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "忌口 饮食禁忌 她"
+      },
+      "topKeys": [
+        "su_cilantro",
+        "su_hotpot_spicy",
+        "su_coffee_americano",
+        "su_movie_dislike",
+        "su_sleep_early"
+      ]
+    },
+    {
+      "id": "q003",
+      "split": "dev",
+      "category": "short",
+      "contact": "苏晚晴",
+      "question": "吃火锅点清汤还是麻辣？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_hotpot_spicy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        1,
+        5,
+        2,
+        10,
+        8
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 995.72,
+      "searchMs": 9.38,
+      "extraPromptTokens": 94,
+      "extraCompletionTokens": 146,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "火锅 清汤 麻辣 锅底"
+      },
+      "topKeys": [
+        "su_hotpot_spicy",
+        "su_coffee_americano",
+        "su_cilantro",
+        "su_busy_slow",
+        "su_hangzhou_trip"
+      ]
+    },
+    {
+      "id": "q004",
+      "split": "dev",
+      "category": "ellipsis",
+      "contact": "苏晚晴",
+      "question": "那她吃辣吗？",
+      "context": [
+        "周末一起吃火锅吗？"
+      ],
+      "shouldAnswer": true,
+      "expected": [
+        "su_hotpot_spicy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        1,
+        2,
+        5,
+        8,
+        18
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1098.16,
+      "searchMs": 18.42,
+      "extraPromptTokens": 94,
+      "extraCompletionTokens": 195,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 吃辣 火锅"
+      },
+      "topKeys": [
+        "su_hotpot_spicy",
+        "su_cilantro",
+        "su_coffee_americano",
+        "su_hangzhou_trip",
+        "su_mom_teacher"
+      ]
+    },
+    {
+      "id": "q005",
+      "split": "dev",
+      "category": "contradiction",
+      "contact": "苏晚晴",
+      "question": "她现在住在哪里？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_live_shanghai"
+      ],
+      "forbidden": [
+        "su_work_qingdao"
+      ],
+      "keys": null,
+      "rawIds": [
+        3,
+        8,
+        10,
+        13,
+        9
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 817.74,
+      "searchMs": 21.5,
+      "extraPromptTokens": 90,
+      "extraCompletionTokens": 101,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她现在住在哪里 现居住地 居住地址"
+      },
+      "topKeys": [
+        "su_live_shanghai",
+        "su_hangzhou_trip",
+        "su_busy_slow",
+        "su_plan_qingdao",
+        "su_birthday"
+      ]
+    },
+    {
+      "id": "q006",
+      "split": "dev",
+      "category": "contradiction",
+      "contact": "苏晚晴",
+      "question": "她在青岛还是上海工作？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_live_shanghai"
+      ],
+      "forbidden": [
+        "su_work_qingdao"
+      ],
+      "keys": null,
+      "rawIds": [
+        3,
+        13,
+        10,
+        8,
+        18
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.0315,
+        0.01587,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1698.66,
+      "searchMs": 8.55,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 189,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 青岛 上海 工作"
+      },
+      "topKeys": [
+        "su_live_shanghai",
+        "su_plan_qingdao",
+        "su_busy_slow",
+        "su_hangzhou_trip",
+        "su_mom_teacher"
+      ]
+    },
+    {
+      "id": "q007",
+      "split": "dev",
+      "category": "contradiction",
+      "contact": "苏晚晴",
+      "question": "她平时喝什么咖啡？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_coffee_americano"
+      ],
+      "forbidden": [
+        "su_coffee_hate_old"
+      ],
+      "keys": null,
+      "rawIds": [
+        5,
+        1,
+        17,
+        2,
+        14
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1443.08,
+      "searchMs": 18.76,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 289,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 平时 喝什么咖啡"
+      },
+      "topKeys": [
+        "su_coffee_americano",
+        "su_hotpot_spicy",
+        "su_sleep_early",
+        "su_cilantro",
+        "su_cat"
+      ]
+    },
+    {
+      "id": "q008",
+      "split": "dev",
+      "category": "short",
+      "contact": "苏晚晴",
+      "question": "下周三她有什么安排？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_exhibition_promise"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        7,
+        8,
+        9,
+        10,
+        3
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 817.91,
+      "searchMs": 18.6,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 131,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "下周三 她 安排"
+      },
+      "topKeys": [
+        "su_exhibition_promise",
+        "su_hangzhou_trip",
+        "su_birthday",
+        "su_busy_slow",
+        "su_live_shanghai"
+      ]
+    },
+    {
+      "id": "q009",
+      "split": "dev",
+      "category": "direct",
+      "contact": "苏晚晴",
+      "question": "她最近去出差了吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_hangzhou_trip"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        8,
+        10,
+        7,
+        3,
+        12
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1411.59,
+      "searchMs": 19.2,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 218,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 最近 出差"
+      },
+      "topKeys": [
+        "su_hangzhou_trip",
+        "su_busy_slow",
+        "su_exhibition_promise",
+        "su_live_shanghai",
+        "su_walk_photo"
+      ]
+    },
+    {
+      "id": "q010",
+      "split": "dev",
+      "category": "direct",
+      "contact": "苏晚晴",
+      "question": "她生日是什么时候？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_birthday"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        9,
+        8,
+        17,
+        3,
+        10
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 979.2,
+      "searchMs": 9.17,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 101,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 生日 日期 什么时候"
+      },
+      "topKeys": [
+        "su_birthday",
+        "su_hangzhou_trip",
+        "su_sleep_early",
+        "su_live_shanghai",
+        "su_busy_slow"
+      ]
+    },
+    {
+      "id": "q011",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "苏晚晴",
+      "question": "她最近怎么回消息变慢了？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_busy_slow"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        10,
+        11,
+        8,
+        13,
+        17
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 844.72,
+      "searchMs": 19.17,
+      "extraPromptTokens": 94,
+      "extraCompletionTokens": 136,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "回消息变慢 最近 原因"
+      },
+      "topKeys": [
+        "su_busy_slow",
+        "su_wave_tilde",
+        "su_hangzhou_trip",
+        "su_plan_qingdao",
+        "su_sleep_early"
+      ]
+    },
+    {
+      "id": "q012",
+      "split": "dev",
+      "category": "direct",
+      "contact": "苏晚晴",
+      "question": "她聊天有什么习惯？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_wave_tilde"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        10,
+        11,
+        18,
+        2,
+        5
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1657.45,
+      "searchMs": 9.74,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 235,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 聊天习惯 沟通方式"
+      },
+      "topKeys": [
+        "su_busy_slow",
+        "su_wave_tilde",
+        "su_mom_teacher",
+        "su_cilantro",
+        "su_coffee_americano"
+      ]
+    },
+    {
+      "id": "q013",
+      "split": "dev",
+      "category": "short",
+      "contact": "苏晚晴",
+      "question": "周末她喜欢做什么？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_walk_photo"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        12,
+        5,
+        1,
+        11,
+        16
+      ],
+      "scores": [
+        0.03279,
+        0.03151,
+        0.03126,
+        0.03102,
+        0.03012
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic"
+      ],
+      "latencyMs": 1188.38,
+      "searchMs": 9.3,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 190,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "周末 她 喜欢做什么"
+      },
+      "topKeys": [
+        "su_walk_photo",
+        "su_coffee_americano",
+        "su_hotpot_spicy",
+        "su_wave_tilde",
+        "su_movie_dislike"
+      ]
+    },
+    {
+      "id": "q014",
+      "split": "dev",
+      "category": "direct",
+      "contact": "苏晚晴",
+      "question": "她年底有什么计划？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_plan_qingdao"
+      ],
+      "forbidden": [
+        "su_work_qingdao"
+      ],
+      "keys": null,
+      "rawIds": [
+        13,
+        3,
+        7,
+        9,
+        10
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1202.16,
+      "searchMs": 18.12,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 164,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 年底 计划"
+      },
+      "topKeys": [
+        "su_plan_qingdao",
+        "su_live_shanghai",
+        "su_exhibition_promise",
+        "su_birthday",
+        "su_busy_slow"
+      ]
+    },
+    {
+      "id": "q015",
+      "split": "dev",
+      "category": "direct",
+      "contact": "苏晚晴",
+      "question": "她养了什么宠物？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_cat"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        14,
+        3,
+        12,
+        11,
+        9
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 854.22,
+      "searchMs": 18.44,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 89,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 养 宠物"
+      },
+      "topKeys": [
+        "su_cat",
+        "su_live_shanghai",
+        "su_walk_photo",
+        "su_wave_tilde",
+        "su_birthday"
+      ]
+    },
+    {
+      "id": "q016",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "苏晚晴",
+      "question": "她害怕看什么类型的电影？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_movie_dislike"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        16,
+        7,
+        2,
+        11,
+        10
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 2617.65,
+      "searchMs": 8.96,
+      "extraPromptTokens": 93,
+      "extraCompletionTokens": 203,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 害怕 电影类型"
+      },
+      "topKeys": [
+        "su_movie_dislike",
+        "su_exhibition_promise",
+        "su_cilantro",
+        "su_wave_tilde",
+        "su_busy_slow"
+      ]
+    },
+    {
+      "id": "q017",
+      "split": "dev",
+      "category": "short",
+      "contact": "苏晚晴",
+      "question": "她一般几点睡觉？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_sleep_early"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        17,
+        10,
+        11,
+        8,
+        18
+      ],
+      "scores": [
+        0.03279,
+        0.032,
+        0.03175,
+        0.01587,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 756.93,
+      "searchMs": 9.33,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 80,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 睡觉时间 作息时间"
+      },
+      "topKeys": [
+        "su_sleep_early",
+        "su_busy_slow",
+        "su_wave_tilde",
+        "su_hangzhou_trip",
+        "su_mom_teacher"
+      ]
+    },
+    {
+      "id": "q018",
+      "split": "dev",
+      "category": "direct",
+      "contact": "苏晚晴",
+      "question": "她妈妈是做什么的？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_mom_teacher"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        18,
+        13,
+        3,
+        10,
+        8
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1351.51,
+      "searchMs": 8.8,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 113,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她妈妈 职业 做什么"
+      },
+      "topKeys": [
+        "su_mom_teacher",
+        "su_plan_qingdao",
+        "su_live_shanghai",
+        "su_busy_slow",
+        "su_hangzhou_trip"
+      ]
+    },
+    {
+      "id": "q019",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "苏晚晴",
+      "question": "她周五还约了吃日料吗？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [
+        "su_sushi_old"
+      ],
+      "keys": null,
+      "rawIds": [
+        7,
+        5,
+        1,
+        2,
+        8
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1580.5,
+      "searchMs": 8.41,
+      "extraPromptTokens": 96,
+      "extraCompletionTokens": 236,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 周五 吃日料 约饭"
+      },
+      "topKeys": [
+        "su_exhibition_promise",
+        "su_coffee_americano",
+        "su_hotpot_spicy",
+        "su_cilantro",
+        "su_hangzhou_trip"
+      ]
+    },
+    {
+      "id": "q020",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "苏晚晴",
+      "question": "她不吃什么调料？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_cilantro"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        2,
+        1,
+        5,
+        16,
+        10
+      ],
+      "scores": [
+        0.03279,
+        0.032,
+        0.01613,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1284.63,
+      "searchMs": 18.1,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 209,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 不吃 调料"
+      },
+      "topKeys": [
+        "su_cilantro",
+        "su_hotpot_spicy",
+        "su_coffee_americano",
+        "su_movie_dislike",
+        "su_busy_slow"
+      ]
+    },
+    {
+      "id": "q021",
+      "split": "dev",
+      "category": "short",
+      "contact": "苏晚晴",
+      "question": "她爱喝美式吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_coffee_americano"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        5,
+        1,
+        2,
+        18,
+        11
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 907.99,
+      "searchMs": 19.05,
+      "extraPromptTokens": 93,
+      "extraCompletionTokens": 142,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 爱喝 美式"
+      },
+      "topKeys": [
+        "su_coffee_americano",
+        "su_hotpot_spicy",
+        "su_cilantro",
+        "su_mom_teacher",
+        "su_wave_tilde"
+      ]
+    },
+    {
+      "id": "q022",
+      "split": "dev",
+      "category": "direct",
+      "contact": "苏晚晴",
+      "question": "苏晚晴计划什么时候回青岛？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_plan_qingdao"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        13,
+        10,
+        9,
+        3,
+        11
+      ],
+      "scores": [
+        0.03279,
+        0.0315,
+        0.03077,
+        0.03062,
+        0.03062
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic"
+      ],
+      "latencyMs": 802.0,
+      "searchMs": 19.46,
+      "extraPromptTokens": 94,
+      "extraCompletionTokens": 127,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "苏晚晴 计划 回青岛 时间"
+      },
+      "topKeys": [
+        "su_plan_qingdao",
+        "su_busy_slow",
+        "su_birthday",
+        "su_live_shanghai",
+        "su_wave_tilde"
+      ]
+    },
+    {
+      "id": "q023",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "苏晚晴",
+      "question": "她开什么车？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        9,
+        11,
+        8,
+        5,
+        10
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 986.85,
+      "searchMs": 18.2,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 119,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 开什么车 车型 品牌"
+      },
+      "topKeys": [
+        "su_birthday",
+        "su_wave_tilde",
+        "su_hangzhou_trip",
+        "su_coffee_americano",
+        "su_busy_slow"
+      ]
+    },
+    {
+      "id": "q024",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "苏晚晴",
+      "question": "她喜欢什么颜色？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        5,
+        12,
+        1,
+        11,
+        16
+      ],
+      "scores": [
+        0.03279,
+        0.032,
+        0.03151,
+        0.0315,
+        0.03078
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic"
+      ],
+      "latencyMs": 1313.6,
+      "searchMs": 18.68,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 223,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 喜欢 什么颜色"
+      },
+      "topKeys": [
+        "su_coffee_americano",
+        "su_walk_photo",
+        "su_hotpot_spicy",
+        "su_wave_tilde",
+        "su_movie_dislike"
+      ]
+    },
+    {
+      "id": "q025",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "苏晚晴",
+      "question": "她大学学什么专业？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        18,
+        3,
+        10,
+        13,
+        1
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1361.08,
+      "searchMs": 9.33,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 158,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 大学专业 学什么专业"
+      },
+      "topKeys": [
+        "su_mom_teacher",
+        "su_live_shanghai",
+        "su_busy_slow",
+        "su_plan_qingdao",
+        "su_hotpot_spicy"
+      ]
+    },
+    {
+      "id": "q026",
+      "split": "dev",
+      "category": "short",
+      "contact": "苏晚晴",
+      "question": "周末约她吃什么比较好？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_hotpot_spicy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        12,
+        7,
+        1,
+        5,
+        8
+      ],
+      "scores": [
+        0.03227,
+        0.01639,
+        0.01613,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1290.14,
+      "searchMs": 9.3,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 193,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "周末约会 吃什么 餐厅推荐"
+      },
+      "topKeys": [
+        "su_walk_photo",
+        "su_exhibition_promise",
+        "su_hotpot_spicy",
+        "su_coffee_americano",
+        "su_hangzhou_trip"
+      ]
+    },
+    {
+      "id": "q027",
+      "split": "dev",
+      "category": "direct",
+      "contact": "陆子昂",
+      "question": "周末一起吃火锅吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_hotpot_extra_spicy"
+      ],
+      "forbidden": [
+        "lu_old_no_spicy"
+      ],
+      "keys": null,
+      "rawIds": [
+        19,
+        28,
+        25,
+        26,
+        31
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1311.08,
+      "searchMs": 8.87,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 172,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "周末 火锅 聚餐"
+      },
+      "topKeys": [
+        "lu_hotpot_extra_spicy",
+        "lu_roommate",
+        "lu_basketball",
+        "lu_chongqing_plan",
+        "lu_like_coffee"
+      ]
+    },
+    {
+      "id": "q028",
+      "split": "dev",
+      "category": "contradiction",
+      "contact": "陆子昂",
+      "question": "他现在能吃辣吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_hotpot_extra_spicy"
+      ],
+      "forbidden": [
+        "lu_old_no_spicy"
+      ],
+      "keys": null,
+      "rawIds": [
+        19,
+        28,
+        33,
+        25,
+        31
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1753.23,
+      "searchMs": 18.33,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 282,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 现在 能吃辣吗"
+      },
+      "topKeys": [
+        "lu_hotpot_extra_spicy",
+        "lu_roommate",
+        "lu_cat_allergy",
+        "lu_basketball",
+        "lu_like_coffee"
+      ]
+    },
+    {
+      "id": "q029",
+      "split": "dev",
+      "category": "direct",
+      "contact": "陆子昂",
+      "question": "他在哪里读书？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_chengdu_grad"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        32,
+        20,
+        24,
+        25,
+        28
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 2864.91,
+      "searchMs": 19.55,
+      "extraPromptTokens": 90,
+      "extraCompletionTokens": 222,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 哪里读书 就读学校"
+      },
+      "topKeys": [
+        "lu_want_phd",
+        "lu_chengdu_grad",
+        "lu_thesis",
+        "lu_basketball",
+        "lu_roommate"
+      ]
+    },
+    {
+      "id": "q030",
+      "split": "dev",
+      "category": "short",
+      "contact": "陆子昂",
+      "question": "他早上一般做什么？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_gym",
+        "lu_like_coffee"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        31,
+        21,
+        28,
+        25,
+        27
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 842.81,
+      "searchMs": 9.12,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 98,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 早上 一般做什么"
+      },
+      "topKeys": [
+        "lu_like_coffee",
+        "lu_gym",
+        "lu_roommate",
+        "lu_basketball",
+        "lu_hate_late"
+      ]
+    },
+    {
+      "id": "q031",
+      "split": "dev",
+      "category": "direct",
+      "contact": "陆子昂",
+      "question": "他生日是哪天？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_birthday"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        22,
+        26,
+        24,
+        25,
+        34
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1595.96,
+      "searchMs": 8.69,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 260,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "生日 日期"
+      },
+      "topKeys": [
+        "lu_birthday",
+        "lu_chongqing_plan",
+        "lu_thesis",
+        "lu_basketball",
+        "lu_concert"
+      ]
+    },
+    {
+      "id": "q032",
+      "split": "dev",
+      "category": "direct",
+      "contact": "陆子昂",
+      "question": "他养了什么狗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_dog"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        23,
+        33,
+        28,
+        30,
+        25
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1092.94,
+      "searchMs": 8.55,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 84,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 养的狗 品种"
+      },
+      "topKeys": [
+        "lu_dog",
+        "lu_cat_allergy",
+        "lu_roommate",
+        "lu_marathon",
+        "lu_basketball"
+      ]
+    },
+    {
+      "id": "q033",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "陆子昂",
+      "question": "他最近在忙什么？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_thesis"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        24,
+        28,
+        27,
+        30,
+        25
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 936.41,
+      "searchMs": 8.48,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 160,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 最近 近况 忙什么"
+      },
+      "topKeys": [
+        "lu_thesis",
+        "lu_roommate",
+        "lu_hate_late",
+        "lu_marathon",
+        "lu_basketball"
+      ]
+    },
+    {
+      "id": "q034",
+      "split": "dev",
+      "category": "short",
+      "contact": "陆子昂",
+      "question": "周六一起打篮球吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_basketball"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        25,
+        21,
+        27,
+        30,
+        34
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1305.22,
+      "searchMs": 19.12,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 155,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "周六 打篮球 约球"
+      },
+      "topKeys": [
+        "lu_basketball",
+        "lu_gym",
+        "lu_hate_late",
+        "lu_marathon",
+        "lu_concert"
+      ]
+    },
+    {
+      "id": "q035",
+      "split": "dev",
+      "category": "direct",
+      "contact": "陆子昂",
+      "question": "他下个月有什么打算？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_chongqing_plan"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        26,
+        30,
+        32,
+        34,
+        22
+      ],
+      "scores": [
+        0.03279,
+        0.032,
+        0.03128,
+        0.03101,
+        0.01587
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic"
+      ],
+      "latencyMs": 1147.21,
+      "searchMs": 19.75,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 123,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 下个月 打算 计划"
+      },
+      "topKeys": [
+        "lu_chongqing_plan",
+        "lu_marathon",
+        "lu_want_phd",
+        "lu_concert",
+        "lu_birthday"
+      ]
+    },
+    {
+      "id": "q036",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "陆子昂",
+      "question": "他为什么约会总是提前到？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_hate_late"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        27,
+        25,
+        30,
+        26,
+        28
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1455.58,
+      "searchMs": 18.75,
+      "extraPromptTokens": 93,
+      "extraCompletionTokens": 185,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "约会 提前到 总是 原因"
+      },
+      "topKeys": [
+        "lu_hate_late",
+        "lu_basketball",
+        "lu_marathon",
+        "lu_chongqing_plan",
+        "lu_roommate"
+      ]
+    },
+    {
+      "id": "q037",
+      "split": "dev",
+      "category": "direct",
+      "contact": "陆子昂",
+      "question": "他和室友关系怎么样？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_roommate"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        28,
+        27,
+        20,
+        24,
+        25
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1230.5,
+      "searchMs": 8.82,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 181,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 室友 关系 相处"
+      },
+      "topKeys": [
+        "lu_roommate",
+        "lu_hate_late",
+        "lu_chengdu_grad",
+        "lu_thesis",
+        "lu_basketball"
+      ]
+    },
+    {
+      "id": "q038",
+      "split": "dev",
+      "category": "direct",
+      "contact": "陆子昂",
+      "question": "他参加马拉松了吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_marathon"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        30,
+        21,
+        25,
+        34,
+        26
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1457.97,
+      "searchMs": 9.23,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 198,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 参加马拉松 参赛情况"
+      },
+      "topKeys": [
+        "lu_marathon",
+        "lu_gym",
+        "lu_basketball",
+        "lu_concert",
+        "lu_chongqing_plan"
+      ]
+    },
+    {
+      "id": "q039",
+      "split": "dev",
+      "category": "short",
+      "contact": "陆子昂",
+      "question": "他每天喝咖啡吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_like_coffee"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        31,
+        21,
+        28,
+        27,
+        19
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 2231.37,
+      "searchMs": 8.31,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 245,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "每天 喝咖啡 习惯"
+      },
+      "topKeys": [
+        "lu_like_coffee",
+        "lu_gym",
+        "lu_roommate",
+        "lu_hate_late",
+        "lu_hotpot_extra_spicy"
+      ]
+    },
+    {
+      "id": "q040",
+      "split": "dev",
+      "category": "direct",
+      "contact": "陆子昂",
+      "question": "他毕业后想做什么？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_want_phd"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        32,
+        20,
+        24,
+        28,
+        26
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1639.51,
+      "searchMs": 18.0,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 238,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "毕业后 想做什么"
+      },
+      "topKeys": [
+        "lu_want_phd",
+        "lu_chengdu_grad",
+        "lu_thesis",
+        "lu_roommate",
+        "lu_chongqing_plan"
+      ]
+    },
+    {
+      "id": "q041",
+      "split": "dev",
+      "category": "short",
+      "contact": "陆子昂",
+      "question": "他可以养猫吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_cat_allergy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        33,
+        23,
+        28,
+        21,
+        26
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1460.35,
+      "searchMs": 18.46,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 230,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 养猫 可以吗"
+      },
+      "topKeys": [
+        "lu_cat_allergy",
+        "lu_dog",
+        "lu_roommate",
+        "lu_gym",
+        "lu_chongqing_plan"
+      ]
+    },
+    {
+      "id": "q042",
+      "split": "dev",
+      "category": "direct",
+      "contact": "陆子昂",
+      "question": "他去过音乐节吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_concert"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        34,
+        26,
+        25,
+        30,
+        22
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 971.85,
+      "searchMs": 8.82,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 154,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 去过 音乐节"
+      },
+      "topKeys": [
+        "lu_concert",
+        "lu_chongqing_plan",
+        "lu_basketball",
+        "lu_marathon",
+        "lu_birthday"
+      ]
+    },
+    {
+      "id": "q043",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "陆子昂",
+      "question": "他喜欢什么颜色？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        28,
+        31,
+        23,
+        25,
+        27
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 2546.9,
+      "searchMs": 8.14,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 483,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 喜欢 颜色"
+      },
+      "topKeys": [
+        "lu_roommate",
+        "lu_like_coffee",
+        "lu_dog",
+        "lu_basketball",
+        "lu_hate_late"
+      ]
+    },
+    {
+      "id": "q044",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "陆子昂",
+      "question": "他开什么车？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        23,
+        24,
+        30,
+        20,
+        32
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 713.09,
+      "searchMs": 8.7,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 94,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 开什么车 车型"
+      },
+      "topKeys": [
+        "lu_dog",
+        "lu_thesis",
+        "lu_marathon",
+        "lu_chengdu_grad",
+        "lu_want_phd"
+      ]
+    },
+    {
+      "id": "q045",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "陆子昂",
+      "question": "他平时打什么游戏？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        25,
+        21,
+        20,
+        28,
+        31
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1002.29,
+      "searchMs": 18.65,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 146,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "他 平时打什么游戏 游戏偏好"
+      },
+      "topKeys": [
+        "lu_basketball",
+        "lu_gym",
+        "lu_chengdu_grad",
+        "lu_roommate",
+        "lu_like_coffee"
+      ]
+    },
+    {
+      "id": "q046",
+      "split": "dev",
+      "category": "ellipsis",
+      "contact": "陆子昂",
+      "question": "那我们去打球吧",
+      "context": [
+        "周六下午有空吗？"
+      ],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_basketball"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        25,
+        21,
+        30,
+        31,
+        26
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1516.54,
+      "searchMs": 8.4,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 217,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "周六下午 打球 运动"
+      },
+      "topKeys": [
+        "lu_basketball",
+        "lu_gym",
+        "lu_marathon",
+        "lu_like_coffee",
+        "lu_chongqing_plan"
+      ]
+    },
+    {
+      "id": "q047",
+      "split": "dev",
+      "category": "short",
+      "contact": "陆子昂",
+      "question": "约他吃火锅应该点什么锅底？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_hotpot_extra_spicy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        19,
+        28,
+        26,
+        31,
+        25
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1476.84,
+      "searchMs": 18.84,
+      "extraPromptTokens": 95,
+      "extraCompletionTokens": 176,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "约吃火锅 火锅锅底 锅底推荐"
+      },
+      "topKeys": [
+        "lu_hotpot_extra_spicy",
+        "lu_roommate",
+        "lu_chongqing_plan",
+        "lu_like_coffee",
+        "lu_basketball"
+      ]
+    },
+    {
+      "id": "q048",
+      "split": "dev",
+      "category": "direct",
+      "contact": "沈听澜",
+      "question": "她有什么不能吃的吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_seafood_allergy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        45,
+        38,
+        35,
+        46,
+        42
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1512.14,
+      "searchMs": 17.81,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 145,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 不能吃 忌口 饮食禁忌"
+      },
+      "topKeys": [
+        "shen_like_spicy",
+        "shen_seafood_allergy",
+        "shen_pour_over",
+        "shen_early_riser",
+        "shen_cat"
+      ]
+    },
+    {
+      "id": "q049",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "沈听澜",
+      "question": "她喝咖啡有什么讲究？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_pour_over"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        35,
+        44,
+        45,
+        48,
+        40
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1111.56,
+      "searchMs": 17.81,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 184,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 喝咖啡 讲究"
+      },
+      "topKeys": [
+        "shen_pour_over",
+        "shen_colleague",
+        "shen_like_spicy",
+        "shen_watercolor",
+        "shen_guitar"
+      ]
+    },
+    {
+      "id": "q050",
+      "split": "dev",
+      "category": "direct",
+      "contact": "沈听澜",
+      "question": "她在哪里工作？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_teacher"
+      ],
+      "forbidden": [
+        "shen_old_job"
+      ],
+      "keys": null,
+      "rawIds": [
+        44,
+        36,
+        46,
+        43,
+        48
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 914.39,
+      "searchMs": 19.19,
+      "extraPromptTokens": 90,
+      "extraCompletionTokens": 91,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 工作地点 在哪里工作"
+      },
+      "topKeys": [
+        "shen_colleague",
+        "shen_teacher",
+        "shen_early_riser",
+        "shen_rainy_read",
+        "shen_watercolor"
+      ]
+    },
+    {
+      "id": "q051",
+      "split": "dev",
+      "category": "direct",
+      "contact": "沈听澜",
+      "question": "她喜欢看什么电影？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_mystery_movie"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        37,
+        41,
+        48,
+        43,
+        45
+      ],
+      "scores": [
+        0.03279,
+        0.03175,
+        0.03128,
+        0.03126,
+        0.03102
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic"
+      ],
+      "latencyMs": 1714.82,
+      "searchMs": 19.27,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 221,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 喜欢 电影 类型"
+      },
+      "topKeys": [
+        "shen_mystery_movie",
+        "shen_movie_tomorrow",
+        "shen_watercolor",
+        "shen_rainy_read",
+        "shen_like_spicy"
+      ]
+    },
+    {
+      "id": "q052",
+      "split": "dev",
+      "category": "direct",
+      "contact": "沈听澜",
+      "question": "寒假她有什么计划？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_harbin_plan"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        39,
+        43,
+        46,
+        48,
+        36
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 850.23,
+      "searchMs": 8.64,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 91,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "寒假 计划 她"
+      },
+      "topKeys": [
+        "shen_harbin_plan",
+        "shen_rainy_read",
+        "shen_early_riser",
+        "shen_watercolor",
+        "shen_teacher"
+      ]
+    },
+    {
+      "id": "q053",
+      "split": "dev",
+      "category": "short",
+      "contact": "沈听澜",
+      "question": "她最近在学什么？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_guitar"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        40,
+        36,
+        44,
+        46,
+        48
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1156.86,
+      "searchMs": 18.18,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 113,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 最近 学习 内容"
+      },
+      "topKeys": [
+        "shen_guitar",
+        "shen_teacher",
+        "shen_colleague",
+        "shen_early_riser",
+        "shen_watercolor"
+      ]
+    },
+    {
+      "id": "q054",
+      "split": "dev",
+      "category": "short",
+      "contact": "沈听澜",
+      "question": "明晚一起看电影吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_movie_tomorrow"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        41,
+        37,
+        46,
+        43,
+        39
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1085.0,
+      "searchMs": 18.32,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 170,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "明晚 一起 看电影"
+      },
+      "topKeys": [
+        "shen_movie_tomorrow",
+        "shen_mystery_movie",
+        "shen_early_riser",
+        "shen_rainy_read",
+        "shen_harbin_plan"
+      ]
+    },
+    {
+      "id": "q055",
+      "split": "dev",
+      "category": "direct",
+      "contact": "沈听澜",
+      "question": "她的猫叫什么？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_cat"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        42,
+        38,
+        48,
+        45,
+        40
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1184.11,
+      "searchMs": 18.61,
+      "extraPromptTokens": 90,
+      "extraCompletionTokens": 178,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 猫 名字 叫什么"
+      },
+      "topKeys": [
+        "shen_cat",
+        "shen_seafood_allergy",
+        "shen_watercolor",
+        "shen_like_spicy",
+        "shen_guitar"
+      ]
+    },
+    {
+      "id": "q056",
+      "split": "dev",
+      "category": "direct",
+      "contact": "沈听澜",
+      "question": "下雨天她喜欢做什么？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_rainy_read"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        43,
+        48,
+        35,
+        45,
+        37
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.0315,
+        0.0315,
+        0.03031
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic"
+      ],
+      "latencyMs": 1571.43,
+      "searchMs": 8.95,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 168,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "下雨天 她 喜欢做什么"
+      },
+      "topKeys": [
+        "shen_rainy_read",
+        "shen_watercolor",
+        "shen_pour_over",
+        "shen_like_spicy",
+        "shen_mystery_movie"
+      ]
+    },
+    {
+      "id": "q057",
+      "split": "dev",
+      "category": "direct",
+      "contact": "沈听澜",
+      "question": "她和同事关系好吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_colleague"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        44,
+        41,
+        36,
+        45,
+        38
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1574.87,
+      "searchMs": 9.06,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 138,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 同事关系 相处情况"
+      },
+      "topKeys": [
+        "shen_colleague",
+        "shen_movie_tomorrow",
+        "shen_teacher",
+        "shen_like_spicy",
+        "shen_seafood_allergy"
+      ]
+    },
+    {
+      "id": "q058",
+      "split": "dev",
+      "category": "short",
+      "contact": "沈听澜",
+      "question": "她能吃辣吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_like_spicy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        45,
+        38,
+        35,
+        44,
+        42
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1423.03,
+      "searchMs": 19.68,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 228,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 吃辣 能否吃辣"
+      },
+      "topKeys": [
+        "shen_like_spicy",
+        "shen_seafood_allergy",
+        "shen_pour_over",
+        "shen_colleague",
+        "shen_cat"
+      ]
+    },
+    {
+      "id": "q059",
+      "split": "dev",
+      "category": "direct",
+      "contact": "沈听澜",
+      "question": "她每天几点起床？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_early_riser"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        46,
+        43,
+        41,
+        39,
+        48
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 616.66,
+      "searchMs": 19.41,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 68,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "起床时间 每天几点起床 作息时间"
+      },
+      "topKeys": [
+        "shen_early_riser",
+        "shen_rainy_read",
+        "shen_movie_tomorrow",
+        "shen_harbin_plan",
+        "shen_watercolor"
+      ]
+    },
+    {
+      "id": "q060",
+      "split": "dev",
+      "category": "direct",
+      "contact": "沈听澜",
+      "question": "她周末喜欢做什么？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_watercolor"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        48,
+        39,
+        40,
+        46,
+        43
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1491.55,
+      "searchMs": 8.85,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 261,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "周末 兴趣爱好 活动"
+      },
+      "topKeys": [
+        "shen_watercolor",
+        "shen_harbin_plan",
+        "shen_guitar",
+        "shen_early_riser",
+        "shen_rainy_read"
+      ]
+    },
+    {
+      "id": "q061",
+      "split": "dev",
+      "category": "contradiction",
+      "contact": "沈听澜",
+      "question": "她现在在宁波做设计吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_teacher"
+      ],
+      "forbidden": [
+        "shen_old_job"
+      ],
+      "keys": null,
+      "rawIds": [
+        36,
+        48,
+        40,
+        39,
+        44
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1457.44,
+      "searchMs": 18.45,
+      "extraPromptTokens": 93,
+      "extraCompletionTokens": 174,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "宁波 设计 现在"
+      },
+      "topKeys": [
+        "shen_teacher",
+        "shen_watercolor",
+        "shen_guitar",
+        "shen_harbin_plan",
+        "shen_colleague"
+      ]
+    },
+    {
+      "id": "q062",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "沈听澜",
+      "question": "她会对什么食物过敏？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_seafood_allergy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        38,
+        45,
+        42,
+        35,
+        40
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1015.48,
+      "searchMs": 18.33,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 140,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 食物过敏 过敏原"
+      },
+      "topKeys": [
+        "shen_seafood_allergy",
+        "shen_like_spicy",
+        "shen_cat",
+        "shen_pour_over",
+        "shen_guitar"
+      ]
+    },
+    {
+      "id": "q063",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "沈听澜",
+      "question": "她喜欢什么运动？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        48,
+        35,
+        43,
+        45,
+        37
+      ],
+      "scores": [
+        0.03227,
+        0.032,
+        0.03175,
+        0.03055,
+        0.02988
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic"
+      ],
+      "latencyMs": 2013.52,
+      "searchMs": 18.35,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 374,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 喜欢 运动"
+      },
+      "topKeys": [
+        "shen_watercolor",
+        "shen_pour_over",
+        "shen_rainy_read",
+        "shen_like_spicy",
+        "shen_mystery_movie"
+      ]
+    },
+    {
+      "id": "q064",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "沈听澜",
+      "question": "她开什么车？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        42,
+        40,
+        45,
+        44,
+        46
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1153.6,
+      "searchMs": 18.74,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 189,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 开什么车 车型"
+      },
+      "topKeys": [
+        "shen_cat",
+        "shen_guitar",
+        "shen_like_spicy",
+        "shen_colleague",
+        "shen_early_riser"
+      ]
+    },
+    {
+      "id": "q065",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "沈听澜",
+      "question": "她生日是哪天？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        48,
+        42,
+        46,
+        41,
+        39
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1810.1,
+      "searchMs": 9.04,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 261,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 生日 日期"
+      },
+      "topKeys": [
+        "shen_watercolor",
+        "shen_cat",
+        "shen_early_riser",
+        "shen_movie_tomorrow",
+        "shen_harbin_plan"
+      ]
+    },
+    {
+      "id": "q066",
+      "split": "dev",
+      "category": "ellipsis",
+      "contact": "沈听澜",
+      "question": "那她平时画画吗？",
+      "context": [
+        "我在想要不要报个绘画班"
+      ],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_watercolor"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        48,
+        36,
+        40,
+        42,
+        43
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1416.22,
+      "searchMs": 20.13,
+      "extraPromptTokens": 97,
+      "extraCompletionTokens": 242,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 平时画画 绘画习惯"
+      },
+      "topKeys": [
+        "shen_watercolor",
+        "shen_teacher",
+        "shen_guitar",
+        "shen_cat",
+        "shen_rainy_read"
+      ]
+    },
+    {
+      "id": "q067",
+      "split": "dev",
+      "category": "direct",
+      "contact": "顾南乔",
+      "question": "她喜欢吃什么甜点？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_tiramisu"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        49,
+        62,
+        56,
+        60,
+        57
+      ],
+      "scores": [
+        0.03279,
+        0.03175,
+        0.03151,
+        0.0315,
+        0.01587
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic"
+      ],
+      "latencyMs": 925.03,
+      "searchMs": 8.74,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 73,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "甜点 喜好 她喜欢吃什么"
+      },
+      "topKeys": [
+        "gu_tiramisu",
+        "gu_love_spicy",
+        "gu_jay",
+        "gu_scuba",
+        "gu_cilantro"
+      ]
+    },
+    {
+      "id": "q068",
+      "split": "dev",
+      "category": "direct",
+      "contact": "顾南乔",
+      "question": "她在哪个城市工作？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_product_nanjing"
+      ],
+      "forbidden": [
+        "gu_old_beijing"
+      ],
+      "keys": null,
+      "rawIds": [
+        53,
+        50,
+        63,
+        60,
+        55
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1203.62,
+      "searchMs": 18.3,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 165,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 工作城市 所在城市 查询"
+      },
+      "topKeys": [
+        "gu_job_change",
+        "gu_product_nanjing",
+        "gu_customer_work",
+        "gu_scuba",
+        "gu_insomnia"
+      ]
+    },
+    {
+      "id": "q069",
+      "split": "dev",
+      "category": "short",
+      "contact": "顾南乔",
+      "question": "她周末有什么爱好？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_badminton"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        51,
+        56,
+        54,
+        49,
+        63
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1681.37,
+      "searchMs": 19.15,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 239,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "周末 爱好 她 兴趣"
+      },
+      "topKeys": [
+        "gu_badminton",
+        "gu_jay",
+        "gu_music_festival",
+        "gu_tiramisu",
+        "gu_customer_work"
+      ]
+    },
+    {
+      "id": "q070",
+      "split": "dev",
+      "category": "direct",
+      "contact": "顾南乔",
+      "question": "她生日是哪天？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_birthday"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        52,
+        54,
+        63,
+        53,
+        50
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 2482.53,
+      "searchMs": 17.2,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 420,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 生日 日期 查询"
+      },
+      "topKeys": [
+        "gu_birthday",
+        "gu_music_festival",
+        "gu_customer_work",
+        "gu_job_change",
+        "gu_product_nanjing"
+      ]
+    },
+    {
+      "id": "q071",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "顾南乔",
+      "question": "她最近打算换工作吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_job_change"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        53,
+        58,
+        55,
+        63,
+        50
+      ],
+      "scores": [
+        0.03252,
+        0.03202,
+        0.03102,
+        0.01613,
+        0.01587
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 642.64,
+      "searchMs": 18.41,
+      "extraPromptTokens": 93,
+      "extraCompletionTokens": 62,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 最近 换工作"
+      },
+      "topKeys": [
+        "gu_job_change",
+        "gu_boyfriend_cold",
+        "gu_insomnia",
+        "gu_customer_work",
+        "gu_product_nanjing"
+      ]
+    },
+    {
+      "id": "q072",
+      "split": "dev",
+      "category": "short",
+      "contact": "顾南乔",
+      "question": "月底有什么安排？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_music_festival"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        53,
+        54,
+        52,
+        63,
+        50
+      ],
+      "scores": [
+        0.03279,
+        0.032,
+        0.01613,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1188.94,
+      "searchMs": 19.48,
+      "extraPromptTokens": 90,
+      "extraCompletionTokens": 204,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "月底安排 日程 计划"
+      },
+      "topKeys": [
+        "gu_job_change",
+        "gu_music_festival",
+        "gu_birthday",
+        "gu_customer_work",
+        "gu_product_nanjing"
+      ]
+    },
+    {
+      "id": "q073",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "顾南乔",
+      "question": "她最近睡眠怎么样？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_insomnia"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        55,
+        58,
+        49,
+        53,
+        63
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 809.49,
+      "searchMs": 19.7,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 33,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "睡眠 情况 最近"
+      },
+      "topKeys": [
+        "gu_insomnia",
+        "gu_boyfriend_cold",
+        "gu_tiramisu",
+        "gu_job_change",
+        "gu_customer_work"
+      ]
+    },
+    {
+      "id": "q074",
+      "split": "dev",
+      "category": "direct",
+      "contact": "顾南乔",
+      "question": "她喜欢听谁的歌？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_jay"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        56,
+        54,
+        60,
+        49,
+        55
+      ],
+      "scores": [
+        0.03279,
+        0.032,
+        0.03175,
+        0.03078,
+        0.01587
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic"
+      ],
+      "latencyMs": 1446.92,
+      "searchMs": 19.46,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 191,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "喜欢听谁的歌 歌手 音乐偏好"
+      },
+      "topKeys": [
+        "gu_jay",
+        "gu_music_festival",
+        "gu_scuba",
+        "gu_tiramisu",
+        "gu_insomnia"
+      ]
+    },
+    {
+      "id": "q075",
+      "split": "dev",
+      "category": "direct",
+      "contact": "顾南乔",
+      "question": "她讨厌香菜吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_cilantro"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        57,
+        62,
+        49,
+        50,
+        56
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1155.81,
+      "searchMs": 18.49,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 122,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 讨厌香菜 香菜"
+      },
+      "topKeys": [
+        "gu_cilantro",
+        "gu_love_spicy",
+        "gu_tiramisu",
+        "gu_product_nanjing",
+        "gu_jay"
+      ]
+    },
+    {
+      "id": "q076",
+      "split": "dev",
+      "category": "direct",
+      "contact": "顾南乔",
+      "question": "她和男朋友怎么了？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_boyfriend_cold"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        58,
+        55,
+        54,
+        49,
+        52
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1477.31,
+      "searchMs": 17.26,
+      "extraPromptTokens": 90,
+      "extraCompletionTokens": 234,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 男朋友 感情状况"
+      },
+      "topKeys": [
+        "gu_boyfriend_cold",
+        "gu_insomnia",
+        "gu_music_festival",
+        "gu_tiramisu",
+        "gu_birthday"
+      ]
+    },
+    {
+      "id": "q077",
+      "split": "dev",
+      "category": "direct",
+      "contact": "顾南乔",
+      "question": "她养了什么宠物？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_cute_pet"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        59,
+        49,
+        55,
+        50,
+        63
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1641.98,
+      "searchMs": 19.18,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 196,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 养 宠物 什么宠物"
+      },
+      "topKeys": [
+        "gu_cute_pet",
+        "gu_tiramisu",
+        "gu_insomnia",
+        "gu_product_nanjing",
+        "gu_customer_work"
+      ]
+    },
+    {
+      "id": "q078",
+      "split": "dev",
+      "category": "synonym",
+      "contact": "顾南乔",
+      "question": "她有什么特别的爱好？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_scuba"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        60,
+        63,
+        49,
+        55,
+        50
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1688.07,
+      "searchMs": 19.04,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 207,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 特别爱好"
+      },
+      "topKeys": [
+        "gu_scuba",
+        "gu_customer_work",
+        "gu_tiramisu",
+        "gu_insomnia",
+        "gu_product_nanjing"
+      ]
+    },
+    {
+      "id": "q079",
+      "split": "dev",
+      "category": "short",
+      "contact": "顾南乔",
+      "question": "她吃辣吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_love_spicy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        62,
+        57,
+        49,
+        63,
+        50
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1088.69,
+      "searchMs": 8.34,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 116,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 吃辣 口味"
+      },
+      "topKeys": [
+        "gu_love_spicy",
+        "gu_cilantro",
+        "gu_tiramisu",
+        "gu_customer_work",
+        "gu_product_nanjing"
+      ]
+    },
+    {
+      "id": "q080",
+      "split": "dev",
+      "category": "direct",
+      "contact": "顾南乔",
+      "question": "她上个月工作有什么进展？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_customer_work"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        53,
+        63,
+        50,
+        54,
+        52
+      ],
+      "scores": [
+        0.03252,
+        0.03252,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1069.26,
+      "searchMs": 8.33,
+      "extraPromptTokens": 93,
+      "extraCompletionTokens": 137,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 上个月 工作进展"
+      },
+      "topKeys": [
+        "gu_job_change",
+        "gu_customer_work",
+        "gu_product_nanjing",
+        "gu_music_festival",
+        "gu_birthday"
+      ]
+    },
+    {
+      "id": "q081",
+      "split": "dev",
+      "category": "contradiction",
+      "contact": "顾南乔",
+      "question": "她现在还在北京做运营吗？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_product_nanjing"
+      ],
+      "forbidden": [
+        "gu_old_beijing"
+      ],
+      "keys": null,
+      "rawIds": [
+        50,
+        63,
+        53,
+        51,
+        52
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1188.07,
+      "searchMs": 18.38,
+      "extraPromptTokens": 93,
+      "extraCompletionTokens": 202,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "北京 运营 现在还在做吗"
+      },
+      "topKeys": [
+        "gu_product_nanjing",
+        "gu_customer_work",
+        "gu_job_change",
+        "gu_badminton",
+        "gu_birthday"
+      ]
+    },
+    {
+      "id": "q082",
+      "split": "dev",
+      "category": "short",
+      "contact": "顾南乔",
+      "question": "约她吃火锅点什么锅底？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_love_spicy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        62,
+        49,
+        50,
+        54,
+        57
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1657.18,
+      "searchMs": 18.33,
+      "extraPromptTokens": 94,
+      "extraCompletionTokens": 172,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "约女生 吃火锅 锅底推荐"
+      },
+      "topKeys": [
+        "gu_love_spicy",
+        "gu_tiramisu",
+        "gu_product_nanjing",
+        "gu_music_festival",
+        "gu_cilantro"
+      ]
+    },
+    {
+      "id": "q083",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "顾南乔",
+      "question": "她喜欢什么颜色？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        56,
+        49,
+        60,
+        62,
+        59
+      ],
+      "scores": [
+        0.03279,
+        0.032,
+        0.032,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 964.94,
+      "searchMs": 18.49,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 130,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 喜欢什么颜色 颜色喜好"
+      },
+      "topKeys": [
+        "gu_jay",
+        "gu_tiramisu",
+        "gu_scuba",
+        "gu_love_spicy",
+        "gu_cute_pet"
+      ]
+    },
+    {
+      "id": "q084",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "顾南乔",
+      "question": "她开什么车？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        50,
+        63,
+        53,
+        59,
+        52
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1090.86,
+      "searchMs": 18.53,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 131,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 开什么车 车型"
+      },
+      "topKeys": [
+        "gu_product_nanjing",
+        "gu_customer_work",
+        "gu_job_change",
+        "gu_cute_pet",
+        "gu_birthday"
+      ]
+    },
+    {
+      "id": "q085",
+      "split": "dev",
+      "category": "no_answer",
+      "contact": "顾南乔",
+      "question": "她大学学什么专业？",
+      "context": [],
+      "shouldAnswer": false,
+      "expected": [],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        50,
+        63,
+        60,
+        53,
+        54
+      ],
+      "scores": [
+        0.01639,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 918.59,
+      "searchMs": 8.36,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 126,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "她 大学 专业"
+      },
+      "topKeys": [
+        "gu_product_nanjing",
+        "gu_customer_work",
+        "gu_scuba",
+        "gu_job_change",
+        "gu_music_festival"
+      ]
+    },
+    {
+      "id": "q086",
+      "split": "dev",
+      "category": "ellipsis",
+      "contact": "顾南乔",
+      "question": "一起去吗？",
+      "context": [
+        "月底好像有个音乐节"
+      ],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_music_festival"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        54,
+        51,
+        53,
+        56,
+        63
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1083.96,
+      "searchMs": 18.63,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 183,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "月底 音乐节 一起去"
+      },
+      "topKeys": [
+        "gu_music_festival",
+        "gu_badminton",
+        "gu_job_change",
+        "gu_jay",
+        "gu_customer_work"
+      ]
+    },
+    {
+      "id": "q087",
+      "split": "dev",
+      "category": "direct",
+      "contact": "",
+      "question": "谁爱吃特辣火锅？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_hotpot_extra_spicy"
+      ],
+      "forbidden": [
+        "su_hotpot_spicy"
+      ],
+      "keys": null,
+      "rawIds": [
+        19,
+        62,
+        1,
+        45,
+        35
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.03175,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1883.23,
+      "searchMs": 19.49,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 250,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "特辣火锅 爱好者 人群"
+      },
+      "topKeys": [
+        "lu_hotpot_extra_spicy",
+        "gu_love_spicy",
+        "su_hotpot_spicy",
+        "shen_like_spicy",
+        "shen_pour_over"
+      ]
+    },
+    {
+      "id": "q088",
+      "split": "dev",
+      "category": "direct",
+      "contact": "",
+      "question": "谁对海鲜过敏？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_seafood_allergy"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        38,
+        33,
+        63,
+        1,
+        50
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1237.98,
+      "searchMs": 18.6,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 213,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "海鲜过敏 谁 过敏人群"
+      },
+      "topKeys": [
+        "shen_seafood_allergy",
+        "lu_cat_allergy",
+        "gu_customer_work",
+        "su_hotpot_spicy",
+        "gu_product_nanjing"
+      ]
+    },
+    {
+      "id": "q089",
+      "split": "dev",
+      "category": "direct",
+      "contact": "",
+      "question": "谁养了橘猫？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_cat"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        14,
+        59,
+        33,
+        42,
+        63
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1571.15,
+      "searchMs": 8.44,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 290,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "橘猫 主人 谁"
+      },
+      "topKeys": [
+        "su_cat",
+        "gu_cute_pet",
+        "lu_cat_allergy",
+        "shen_cat",
+        "gu_customer_work"
+      ]
+    },
+    {
+      "id": "q090",
+      "split": "dev",
+      "category": "direct",
+      "contact": "",
+      "question": "谁打算换工作？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_job_change"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        53,
+        32,
+        10,
+        3,
+        50
+      ],
+      "scores": [
+        0.03227,
+        0.03154,
+        0.0315,
+        0.03105,
+        0.01613
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic"
+      ],
+      "latencyMs": 1139.13,
+      "searchMs": 8.56,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 180,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "打算换工作 谁"
+      },
+      "topKeys": [
+        "gu_job_change",
+        "lu_want_phd",
+        "su_busy_slow",
+        "su_live_shanghai",
+        "gu_product_nanjing"
+      ]
+    },
+    {
+      "id": "q091",
+      "split": "dev",
+      "category": "direct",
+      "contact": "",
+      "question": "谁约了看摄影展？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "su_exhibition_promise"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        7,
+        41,
+        36,
+        12,
+        54
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.01587,
+        0.01562,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1940.12,
+      "searchMs": 18.89,
+      "extraPromptTokens": 93,
+      "extraCompletionTokens": 222,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "约看摄影展 摄影展 邀约 谁"
+      },
+      "topKeys": [
+        "su_exhibition_promise",
+        "shen_movie_tomorrow",
+        "shen_teacher",
+        "su_walk_photo",
+        "gu_music_festival"
+      ]
+    },
+    {
+      "id": "q092",
+      "split": "dev",
+      "category": "direct",
+      "contact": "",
+      "question": "谁喜欢喝手冲咖啡？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_pour_over"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        35,
+        5,
+        31,
+        49,
+        48
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.03175,
+        0.03101,
+        0.03055
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic"
+      ],
+      "latencyMs": 1654.75,
+      "searchMs": 19.44,
+      "extraPromptTokens": 93,
+      "extraCompletionTokens": 323,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "手冲咖啡 爱好者 喜欢喝 人群"
+      },
+      "topKeys": [
+        "shen_pour_over",
+        "su_coffee_americano",
+        "lu_like_coffee",
+        "gu_tiramisu",
+        "shen_watercolor"
+      ]
+    },
+    {
+      "id": "q093",
+      "split": "dev",
+      "category": "direct",
+      "contact": "",
+      "question": "谁打算寒假去哈尔滨？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_harbin_plan"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        39,
+        32,
+        54,
+        40,
+        43
+      ],
+      "scores": [
+        0.03279,
+        0.01613,
+        0.01613,
+        0.01587,
+        0.01562
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext",
+        "semantic",
+        "semantic",
+        "semantic"
+      ],
+      "latencyMs": 1332.84,
+      "searchMs": 19.25,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 212,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "寒假 哈尔滨 谁打算去"
+      },
+      "topKeys": [
+        "shen_harbin_plan",
+        "lu_want_phd",
+        "gu_music_festival",
+        "shen_guitar",
+        "shen_rainy_read"
+      ]
+    },
+    {
+      "id": "q094",
+      "split": "dev",
+      "category": "direct",
+      "contact": "",
+      "question": "谁养了柯基？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "lu_dog"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        23,
+        14,
+        59,
+        42,
+        60
+      ],
+      "scores": [
+        0.03279,
+        0.03175,
+        0.03175,
+        0.03175,
+        0.01538
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic"
+      ],
+      "latencyMs": 868.22,
+      "searchMs": 22.3,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 87,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "柯基 谁养了 饲养者"
+      },
+      "topKeys": [
+        "lu_dog",
+        "su_cat",
+        "gu_cute_pet",
+        "shen_cat",
+        "gu_scuba"
+      ]
+    },
+    {
+      "id": "q095",
+      "split": "dev",
+      "category": "direct",
+      "contact": "",
+      "question": "谁最近在学吉他？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "shen_guitar"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        40,
+        58,
+        24,
+        10,
+        56
+      ],
+      "scores": [
+        0.03279,
+        0.032,
+        0.03058,
+        0.02927,
+        0.01613
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic"
+      ],
+      "latencyMs": 1770.47,
+      "searchMs": 19.65,
+      "extraPromptTokens": 92,
+      "extraCompletionTokens": 130,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "最近 学吉他 谁"
+      },
+      "topKeys": [
+        "shen_guitar",
+        "gu_boyfriend_cold",
+        "lu_thesis",
+        "su_busy_slow",
+        "gu_jay"
+      ]
+    },
+    {
+      "id": "q096",
+      "split": "dev",
+      "category": "direct",
+      "contact": "",
+      "question": "谁周末打羽毛球？",
+      "context": [],
+      "shouldAnswer": true,
+      "expected": [
+        "gu_badminton"
+      ],
+      "forbidden": [],
+      "keys": null,
+      "rawIds": [
+        51,
+        25,
+        12,
+        48,
+        7
+      ],
+      "scores": [
+        0.03279,
+        0.03226,
+        0.0315,
+        0.03102,
+        0.01562
+      ],
+      "matchedBy": [
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "fulltext+semantic",
+        "semantic"
+      ],
+      "latencyMs": 747.1,
+      "searchMs": 20.87,
+      "extraPromptTokens": 91,
+      "extraCompletionTokens": 109,
+      "effectiveMode": "hybrid",
+      "transformed": {
+        "query": "周末 打羽毛球 约球"
+      },
+      "topKeys": [
+        "gu_badminton",
+        "lu_basketball",
+        "su_walk_photo",
+        "shen_watercolor",
+        "su_exhibition_promise"
+      ]
+    }
+  ]
+}

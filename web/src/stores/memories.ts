@@ -10,6 +10,10 @@ export interface Memory {
   sourceMsgIds: number[]
   validFrom: string
   validUntil: string | null
+  eventTime?: string | null
+  supersededBy?: number | null
+  needsReview?: boolean
+  reviewReason?: string | null
   createdAt: string
 }
 
@@ -21,12 +25,33 @@ export interface SearchResult {
   category: string
   contactId: number
   contactName: string
+  matchedBy?: string
+}
+
+export interface SearchSemanticMeta {
+  active: boolean
+  modelKey: string | null
+  dimension: number | null
+  reason: string | null
+}
+
+export interface SearchMeta {
+  query: string
+  requestedMode: string
+  effectiveMode: string
+  semantic: SearchSemanticMeta
+  latencyMs: number
+}
+
+export interface SearchResponse extends SearchMeta {
+  results: SearchResult[]
 }
 
 export interface ContactResult {
   contactId: number
   contactName: string
   messageCount: number
+  messageIds?: number[]
 }
 
 export interface ImportResult {
@@ -43,6 +68,7 @@ export interface PreviewResult {
   platform: string
   speakers: string[]
   messageCount: number
+  hasSelf?: boolean
 }
 
 export interface ScreenshotPreview {
@@ -50,11 +76,18 @@ export interface ScreenshotPreview {
   platform: string
   speakers: string[]
   messageCount: number
+  engine?: string
+  lineCount?: number
+  parsedCount?: number
+  needsReview?: boolean
+  warnings?: string[]
+  hasSelf?: boolean
 }
 
 export const useMemoryStore = defineStore('memories', () => {
   const memories = ref<Memory[]>([])
   const searchResults = ref<SearchResult[]>([])
+  const lastSearchMeta = ref<SearchMeta | null>(null)
   const loading = ref(false)
   const searching = ref(false)
   const lastImport = ref<ImportResult | null>(null)
@@ -79,16 +112,33 @@ export const useMemoryStore = defineStore('memories', () => {
     }
   }
 
-  async function searchMemories(q: string, contactId?: number) {
+  async function searchMemories(q: string, contactId?: number, mode = 'hybrid') {
     searching.value = true
     try {
-      const res = await api.get<SearchResult[]>('/memories/search', {
-        params: { q, contactId },
+      const res = await api.get<SearchResponse | SearchResult[]>('/search', {
+        params: { q, contactId, mode },
       })
-      searchResults.value = res.data
+      if (Array.isArray(res.data)) {
+        searchResults.value = res.data
+        lastSearchMeta.value = null
+      } else {
+        searchResults.value = res.data.results || []
+        lastSearchMeta.value = {
+          query: res.data.query,
+          requestedMode: res.data.requestedMode,
+          effectiveMode: res.data.effectiveMode,
+          semantic: res.data.semantic,
+          latencyMs: res.data.latencyMs,
+        }
+      }
     } finally {
       searching.value = false
     }
+  }
+
+  function clearSearch() {
+    searchResults.value = []
+    lastSearchMeta.value = null
   }
 
   async function previewImport(content: string, platform: string): Promise<PreviewResult> {
@@ -128,7 +178,7 @@ export const useMemoryStore = defineStore('memories', () => {
   }
 
   return {
-    memories, searchResults, loading, searching, lastImport,
-    fetchByContact, fetchByCategory, searchMemories, previewImport, importText, importScreenshot, previewScreenshot,
+    memories, searchResults, lastSearchMeta, loading, searching, lastImport,
+    fetchByContact, fetchByCategory, searchMemories, clearSearch, previewImport, importText, importScreenshot, previewScreenshot,
   }
 })

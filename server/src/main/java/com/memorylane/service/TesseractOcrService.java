@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,31 +20,37 @@ import java.nio.file.Paths;
 /**
  * Offline OCR fallback using Tesseract via Tess4J.
  *
- * <p>Uses a {@link ThreadLocal} ITesseract instance per thread because the C++
- * Tesseract engine is not thread-safe and Tess4J's doOCR() mutates internal state.
- *
- * <p>Requires {@code chi_sim.traineddata} in the configured tessdata directory.
- * If Tesseract fails to initialize (missing DLL, no traineddata), all calls
- * return null gracefully — no startup crash.
+ * <p>Accepts either a direct tessdata directory (contains {@code chi_sim.traineddata})
+ * or a parent directory with a {@code tessdata/} child (the default layout
+ * {@code ./tessdata/tessdata/chi_sim.traineddata}). The resolution is verified with a
+ * real {@code doOCR} probe, so a missing/invalid language pack is reported instead of
+ * silently appearing available.
  */
 @Slf4j
 @Service
 public class TesseractOcrService {
 
     private final String dataPath;
+    private final Path resolvedTessdataDir;
+    private final String language;
     private final boolean available;
+    private final String unavailableReason;
     private final ThreadLocal<ITesseract> tesseractThreadLocal;
 
     public TesseractOcrService(
             @Value("${memorylane.ocr.tesseract.data-path:./tessdata}") String dataPath) {
         this.dataPath = dataPath;
-        this.available = probeTesseract();
+        this.resolvedTessdataDir = resolveTessdataDir(dataPath);
+        this.language = resolvedTessdataDir == null ? null : resolveLanguage(resolvedTessdataDir);
+        String[] probe = probeTesseract();
+        this.available = Boolean.parseBoolean(probe[0]);
+        this.unavailableReason = Boolean.parseBoolean(probe[0]) ? null : probe[1];
         this.tesseractThreadLocal = ThreadLocal.withInitial(() -> {
-            if (!this.available) return null;
+            if (!this.available || resolvedTessdataDir == null) return null;
             try {
                 ITesseract tesseract = new Tesseract();
-                tesseract.setDatapath(this.dataPath);
-                tesseract.setLanguage("chi_sim+eng");
+                tesseract.setDatapath(resolvedTessdataDir.toString());
+                tesseract.setLanguage(language);
                 tesseract.setPageSegMode(3);  // PSM_AUTO
                 tesseract.setOcrEngineMode(1); // OEM_LSTM_ONLY
                 return tesseract;
@@ -52,11 +60,34 @@ public class TesseractOcrService {
             }
         });
         if (available) {
-            log.info("Tesseract OCR available, data path: {}", dataPath);
+            log.info("Tesseract OCR available, data path: {} (resolved: {}, language: {})",
+                    dataPath, resolvedTessdataDir, language);
         } else {
-            log.warn("Tesseract OCR NOT available — offline OCR fallback disabled. "
-                    + "Ensure libtesseract DLL is loadable and chi_sim.traineddata exists in {}", dataPath);
+            log.warn("Tesseract OCR NOT available — offline OCR fallback disabled. Reason: {} (data path: {})",
+                    unavailableReason, dataPath);
         }
+    }
+
+    /**
+     * Locate the directory that actually contains {@code chi_sim.traineddata}:
+     * either {@code dataPath} itself or {@code dataPath/tessdata}.
+     */
+    static Path resolveTessdataDir(String dataPath) {
+        if (dataPath == null || dataPath.isBlank()) return null;
+        Path direct = Paths.get(dataPath);
+        if (Files.isRegularFile(direct.resolve("chi_sim.traineddata"))) {
+            return direct.toAbsolutePath().normalize();
+        }
+        Path nested = direct.resolve("tessdata");
+        if (Files.isRegularFile(nested.resolve("chi_sim.traineddata"))) {
+            return nested.toAbsolutePath().normalize();
+        }
+        return null;
+    }
+
+    private static String resolveLanguage(Path tessdataDir) {
+        boolean hasEng = Files.isRegularFile(tessdataDir.resolve("eng.traineddata"));
+        return hasEng ? "chi_sim+eng" : "chi_sim";
     }
 
     /**
@@ -97,35 +128,34 @@ public class TesseractOcrService {
         return available;
     }
 
-    /**
-     * Try to create and immediately dispose a Tesseract instance to verify
-     * that the native library loads and traineddata is reachable.
-     */
-    private boolean probeTesseract() {
+    public String getUnavailableReason() {
+        return unavailableReason;
+    }
+
+    String getResolvedLanguage() {
+        return language;
+    }
+
+    private String[] probeTesseract() {
+        if (resolvedTessdataDir == null) {
+            return new String[]{"false", "缺少语言包 chi_sim.traineddata（检查目录：" + dataPath
+                    + " 及其 tessdata 子目录）"};
+        }
         try {
             ITesseract probe = new Tesseract();
-            probe.setDatapath(dataPath);
-            probe.setLanguage("chi_sim+eng");
-            // Verify the data path exists
-            Path tessdataDir = Paths.get(dataPath, "tessdata");
-            if (!Files.exists(tessdataDir)) {
-                tessdataDir = Paths.get(dataPath);
-            }
-            if (!Files.exists(tessdataDir)) {
-                log.warn("Tessdata directory not found: {}", dataPath);
-                return false;
-            }
-            // Verify chi_sim traineddata exists
-            Path chiSim = tessdataDir.resolve("chi_sim.traineddata");
-            if (!Files.exists(chiSim)) {
-                log.warn("chi_sim.traineddata not found in {}", tessdataDir);
-                return false;
-            }
-            log.info("Tesseract probe OK — chi_sim.traineddata found, native lib loaded");
-            return true;
-        } catch (Exception e) {
+            probe.setDatapath(resolvedTessdataDir.toString());
+            probe.setLanguage(language);
+            BufferedImage probeImage = new BufferedImage(16, 16, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = probeImage.createGraphics();
+            g.setColor(Color.WHITE);
+            g.fillRect(0, 0, 16, 16);
+            g.dispose();
+            probe.doOCR(probeImage);
+            return new String[]{"true", null};
+        } catch (Throwable e) {
             log.warn("Tesseract probe failed: {} — {}", e.getClass().getSimpleName(), e.getMessage());
-            return false;
+            String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            return new String[]{"false", "本地 OCR 不可用：" + msg};
         }
     }
 }

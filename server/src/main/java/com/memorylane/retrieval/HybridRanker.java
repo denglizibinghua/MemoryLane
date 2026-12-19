@@ -22,12 +22,14 @@ public class HybridRanker {
 
         Map<Long, Double> scores = new LinkedHashMap<>();
         Map<Long, T> items = new LinkedHashMap<>();
+        Map<Long, Set<String>> sources = new LinkedHashMap<>();
 
         int rank = 1;
         for (T item : ftsResults) {
             Long id = idExtractor.apply(item);
             scores.merge(id, 1.0 / (K + rank), Double::sum);
             items.putIfAbsent(id, item);
+            sources.computeIfAbsent(id, k -> new LinkedHashSet<>()).add("fulltext");
             rank++;
         }
 
@@ -36,15 +38,22 @@ public class HybridRanker {
             Long id = idExtractor.apply(item);
             scores.merge(id, 1.0 / (K + rank), Double::sum);
             items.putIfAbsent(id, item);
+            sources.computeIfAbsent(id, k -> new LinkedHashSet<>()).add("semantic");
             rank++;
         }
 
         return scores.entrySet().stream()
-                .sorted(Map.Entry.<Long, Double>comparingByValue().reversed())
+                .sorted(Map.Entry.<Long, Double>comparingByValue().reversed()
+                        .thenComparing(Map.Entry.comparingByKey()))
                 .limit(topN)
-                .map(e -> new RankedResult<>(items.get(e.getKey()), e.getValue()))
+                .map(e -> new RankedResult<>(items.get(e.getKey()), e.getValue(),
+                        Collections.unmodifiableSet(sources.getOrDefault(e.getKey(), Set.of()))))
                 .toList();
     }
 
-    public record RankedResult<T>(T item, double score) {}
+    public record RankedResult<T>(T item, double score, Set<String> sources) {
+        public RankedResult(T item, double score) {
+            this(item, score, Set.of());
+        }
+    }
 }

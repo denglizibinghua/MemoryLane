@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/memories")
@@ -24,6 +25,7 @@ public class MemoryController {
     private final MemoryRepository memoryRepository;
     private final SearchService searchService;
     private final MessageRepository messageRepository;
+    private final com.memorylane.service.MemoryVersionService memoryVersionService;
 
     @GetMapping("/contact/{contactId}")
     @Transactional(readOnly = true)
@@ -49,8 +51,9 @@ public class MemoryController {
     @GetMapping("/search")
     public ResponseEntity<List<SearchResult>> search(
             @RequestParam String q,
-            @RequestParam(required = false) Long contactId) {
-        return ResponseEntity.ok(searchService.hybridSearch(q, contactId));
+            @RequestParam(required = false) Long contactId,
+            @RequestParam(required = false, defaultValue = "hybrid") String mode) {
+        return ResponseEntity.ok(searchService.search(q, contactId, mode).results());
     }
 
     @GetMapping("/{id}/sources")
@@ -76,6 +79,32 @@ public class MemoryController {
         return memoryRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    /** 历史版本：已被作废/替代的记忆（含 validUntil、supersededBy）。 */
+    @GetMapping("/contact/{contactId}/history")
+    public ResponseEntity<List<Memory>> history(@PathVariable Long contactId) {
+        return ResponseEntity.ok(memoryVersionService.history(contactId));
+    }
+
+    /** 撤销错误合并：恢复该记忆；若它替代了更新的记忆，则让更新的记忆失效。 */
+    @PostMapping("/{id}/restore")
+    public ResponseEntity<?> restore(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(memoryVersionService.restore(id));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    /** 确认“待确认”记忆，清除 needsReview 标记。 */
+    @PostMapping("/{id}/dismiss-review")
+    public ResponseEntity<?> dismissReview(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(memoryVersionService.dismissReview(id));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
     }
 
     public record MessageSource(Long id, String speaker, String content, Instant rawTime, Long conversationId) {}

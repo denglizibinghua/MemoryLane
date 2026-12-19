@@ -197,10 +197,96 @@
               <el-form-item label="Embedding 模型">
                 <el-input v-model="form.embeddingModel" placeholder="text-embedding-3-small" />
               </el-form-item>
+
+              <el-form-item label="Embedding API Base URL（可选）">
+                <el-input v-model="form.embeddingApiBase" :placeholder="embeddingApiPlaceholder" />
+                <p class="field-hint">
+                  只用于嵌入请求，不影响上面的聊天模型地址；留空使用默认地址：{{ embeddingApiPlaceholder }}
+                </p>
+              </el-form-item>
             </el-form>
+
+            <div class="embedding-status" aria-live="polite">
+              <div class="embedding-status-head">
+                <span class="embedding-status-title">向量状态</span>
+                <el-button text size="small" :loading="statusLoading" @click="refreshEmbeddingStatus()">
+                  刷新
+                </el-button>
+              </div>
+              <dl v-if="embeddingStatus" class="embedding-facts">
+                <div>
+                  <dt>pgvector</dt>
+                  <dd>{{ embeddingStatus.vectorExtensionVersion ? `v${embeddingStatus.vectorExtensionVersion}` : '未安装' }}</dd>
+                </div>
+                <div>
+                  <dt>向量列</dt>
+                  <dd>{{ embeddingStatus.embeddingColumnType || '缺失' }}</dd>
+                </div>
+                <div>
+                  <dt>模型空间</dt>
+                  <dd>
+                    {{ embeddingStatus.modelKey || '未配置' }}{{ embeddingStatus.dimension ? ` · ${embeddingStatus.dimension} 维` : '' }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>覆盖率</dt>
+                  <dd>{{ embeddingStatus.validWithCurrentVector }} / {{ embeddingStatus.totalValidMemories }} 条有效记忆</dd>
+                </div>
+              </dl>
+              <p
+                v-if="embeddingStatus && (embeddingStatus.validMissingVector > 0 || embeddingStatus.validWithStaleVector > 0)"
+                class="embedding-warning"
+              >
+                缺失向量 {{ embeddingStatus.validMissingVector }} 条<template v-if="embeddingStatus.validWithStaleVector">；其他模型/维度的旧向量 {{ embeddingStatus.validWithStaleVector }} 条（不会参与当前检索）</template>。
+              </p>
+              <p v-if="embeddingStatus?.lastError" class="embedding-error">{{ embeddingStatus.lastError }}</p>
+              <p v-if="embeddingStatus && !embeddingStatus.active" class="embedding-hint">
+                语义检索当前不可用，记忆搜索会以「仅全文检索」运行。开启并保存后即可回填向量。
+              </p>
+              <div v-if="embeddingStatus?.active" class="embedding-actions">
+                <el-button
+                  size="small"
+                  :loading="reindexing"
+                  :disabled="embeddingStatus.validMissingVector === 0 && embeddingStatus.validWithStaleVector === 0"
+                  @click="handleReindex"
+                >
+                  回填缺失向量
+                </el-button>
+                <span v-if="reindexSummary" class="reindex-result">{{ reindexSummary }}</span>
+              </div>
+            </div>
           </section>
 
           <!-- 3. 回复风格 -->
+          <section id="advisor-retrieval" class="surface settings-section">
+            <header class="section-head">
+              <div class="section-head-copy">
+                <h2 class="section-title">军师检索</h2>
+                <p class="section-desc">
+                  军师会按需求路由：闲聊少取记忆、查事实可重排、生成回复用混合检索。
+                </p>
+              </div>
+              <el-tag size="small" effect="plain" :type="form.factRerankEnabled ? 'success' : 'info'">
+                {{ form.factRerankEnabled ? '按需重排已开' : '按需重排关闭' }}
+              </el-tag>
+            </header>
+
+            <div class="switch-row">
+              <div class="switch-copy">
+                <p class="switch-title">查事实时按需重排</p>
+                <p class="switch-desc">
+                  仅在需求识别为「查事实」时调用当前聊天模型筛选候选记忆；耗时约多 0.8–1.5 秒并产生少量模型用量，失败或超时会自动回退混合顺序。
+                </p>
+              </div>
+              <el-switch v-model="form.factRerankEnabled" aria-label="查事实时按需重排" />
+            </div>
+            <p class="section-note">
+              <el-icon :size="12"><InfoFilled /></el-icon>
+              <span>上下文上限固定为最近 8 条消息、总计 2000 字、每条 300 字，避免长对话把提示词撑大。</span>
+            </p>
+          </section>
+
+          <!-- 4. 回复风格 -->
           <section id="reply-style" class="surface settings-section">
             <header class="section-head">
               <div class="section-head-copy">
@@ -345,7 +431,7 @@
                 自动回退：{{ ocrStatus.fallbackEnabled ? '已启用' : '已禁用' }}
               </el-tag>
               <span v-if="!ocrStatus.tesseractAvailable" class="ocr-hint">
-                需在 server/tessdata/tessdata/ 下放置 chi_sim.traineddata
+                {{ ocrStatus.unavailableReason || '需在 server/tessdata/tessdata/ 下放置 chi_sim.traineddata 和 eng.traineddata' }}
               </span>
             </div>
           </section>
@@ -371,10 +457,14 @@ import {
   getPromptTemplates,
   updatePromptTemplates,
   getOcrStatus,
+  getEmbeddingStatus,
+  reindexEmbeddings,
   type AiSettings,
   type ProviderInfo,
   type PromptTemplateMeta,
   type OcrStatus,
+  type EmbeddingStatus,
+  type ReindexResult,
 } from '@/api/settings'
 import PageHeader from '@/components/PageHeader.vue'
 
@@ -410,6 +500,7 @@ const providerDescriptions: Record<string, string> = {
 const settingsSections = [
   { id: 'ai-model', label: '模型服务' },
   { id: 'semantic', label: '语义搜索' },
+  { id: 'advisor-retrieval', label: '军师检索' },
   { id: 'reply-style', label: '回复风格' },
   { id: 'prompts', label: 'Prompt 模板' },
   { id: 'ocr', label: '截图 OCR' },
@@ -433,12 +524,33 @@ const form = ref<AiSettings>({
   embeddingEnabled: false,
   embeddingProvider: 'openai',
   embeddingModel: '',
+  embeddingApiBase: '',
   advisorStyle: 'default',
+  factRerankEnabled: false,
 })
 
 const serverProviders = ref<ProviderInfo[]>([])
 const embeddingActive = ref(false)
 const embeddingProviders = ref<ProviderInfo[]>([])
+const embeddingStatus = ref<EmbeddingStatus | null>(null)
+const statusLoading = ref(false)
+const reindexing = ref(false)
+const reindexResult = ref<ReindexResult | null>(null)
+
+const embeddingApiPlaceholder = computed(() =>
+  form.value.embeddingProvider === 'ollama'
+    ? 'http://localhost:11434'
+    : form.value.embeddingProvider === 'zhipuai'
+      ? 'https://open.bigmodel.cn/api/paas'
+      : 'https://api.openai.com'
+)
+
+const reindexSummary = computed(() => {
+  const r = reindexResult.value
+  if (!r) return ''
+  const base = `生成 ${r.generated} · 跳过 ${r.skipped} · 失败 ${r.failed} · 剩余 ${r.remaining}`
+  return r.aborted ? `${base}（已中止：${r.abortReason || '连续失败'}）` : base
+})
 
 const providers = computed(() => {
   if (serverProviders.value.length > 0) {
@@ -561,7 +673,9 @@ async function loadSettings() {
     form.value.embeddingEnabled = data.embeddingEnabled ?? false
     form.value.embeddingProvider = data.embeddingProvider || 'openai'
     form.value.embeddingModel = data.embeddingModel || ''
+    form.value.embeddingApiBase = data.embeddingApiBase || ''
     form.value.advisorStyle = data.advisorStyle || 'default'
+    form.value.factRerankEnabled = data.factRerankEnabled ?? false
     embeddingActive.value = data.embeddingActive ?? false
     if (data.embeddingProviders && data.embeddingProviders.length > 0) {
       embeddingProviders.value = data.embeddingProviders
@@ -577,6 +691,7 @@ async function loadSettings() {
       form.value.apiKey = ''
       apiKeyModified.value = false
     }
+    refreshEmbeddingStatus(true)
   } catch (e: any) {
     const message = e?.response?.data?.message || e?.message || '未知错误'
     loadError.value = '加载设置失败：' + message
@@ -615,7 +730,9 @@ async function handleSave() {
       apiKeyModified.value = false
     }
     embeddingActive.value = data.embeddingActive ?? embeddingActive.value
+    form.value.embeddingApiBase = data.embeddingApiBase || ''
     loadError.value = ''
+    refreshEmbeddingStatus(true)
   } catch (e: any) {
     ElMessage.error('保存失败：' + (e?.response?.data?.message || e?.message || '未知错误'))
   } finally {
@@ -633,7 +750,45 @@ function buildPayload(): AiSettings {
     embeddingEnabled: form.value.embeddingEnabled,
     embeddingProvider: form.value.embeddingProvider,
     embeddingModel: form.value.embeddingModel,
+    embeddingApiBase: form.value.embeddingApiBase || '',
     advisorStyle: form.value.advisorStyle,
+    factRerankEnabled: form.value.factRerankEnabled,
+  }
+}
+
+// --- Embedding status / backfill ---
+
+async function refreshEmbeddingStatus(silent = false) {
+  statusLoading.value = true
+  try {
+    embeddingStatus.value = await getEmbeddingStatus()
+  } catch (e: any) {
+    if (!silent) {
+      ElMessage.error('获取向量状态失败：' + (e?.response?.data?.message || e?.message || '未知错误'))
+    }
+  } finally {
+    statusLoading.value = false
+  }
+}
+
+async function handleReindex() {
+  reindexing.value = true
+  reindexResult.value = null
+  try {
+    const r = await reindexEmbeddings()
+    reindexResult.value = r
+    if (r.aborted) {
+      ElMessage.warning(`回填已中止：${r.abortReason || '连续失败'}`)
+    } else if (r.failed > 0) {
+      ElMessage.warning(`回填完成，但有 ${r.failed} 条失败`)
+    } else {
+      ElMessage.success(`回填完成：生成 ${r.generated} 条`)
+    }
+    await refreshEmbeddingStatus(true)
+  } catch (e: any) {
+    ElMessage.error('回填失败：' + (e?.response?.data?.message || e?.message || '未知错误'))
+  } finally {
+    reindexing.value = false
   }
 }
 
@@ -716,6 +871,7 @@ onMounted(() => {
   loadSettings()
   loadTemplates()
   loadOcrStatus()
+  refreshEmbeddingStatus(true)
 })
 
 // --- OCR Status ---
@@ -1411,5 +1567,71 @@ async function loadOcrStatus() {
     min-height: 200px;
     font-size: 11.5px;
   }
+}
+
+.embedding-status {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+}
+
+.embedding-status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.embedding-status-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.embedding-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+}
+
+.embedding-facts dt {
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.embedding-facts dd {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.embedding-warning,
+.embedding-error,
+.embedding-hint {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.embedding-error {
+  color: var(--seal);
+}
+
+.embedding-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.reindex-result {
+  font-size: 11.5px;
+  color: var(--muted);
 }
 </style>

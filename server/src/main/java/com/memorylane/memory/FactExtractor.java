@@ -4,6 +4,9 @@ import com.memorylane.service.PromptTemplateService;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Component;
 
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -38,9 +41,15 @@ public class FactExtractor {
         String system = promptTemplateService.getTemplate("pipeline.system");
         String userTemplate = promptTemplateService.getTemplate("fact_extractor.user");
         String input = String.join("\n", messages);
+        String now = OffsetDateTime.now(ZoneId.of("Asia/Shanghai"))
+                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        String prompt = userTemplate.replace("{messages}", input)
+                + "\n\n补充字段（可选）：若某条事实包含明确的事件发生/计划时间，"
+                + "请在对应对象中额外输出 eventTime（ISO 8601 带时区，例如 2026-12-25T19:00:00+08:00）；"
+                + "没有明确时间或无法确定时输出 null，不要猜测。当前时间：" + now;
         return chatClient.prompt()
                 .system(system)
-                .user(u -> u.text(userTemplate.replace("{messages}", input)))
+                .user(u -> u.text(prompt))
                 .call()
                 .content();
     }

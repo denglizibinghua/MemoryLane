@@ -54,17 +54,19 @@ public class DynamicEmbeddingModelFactory {
         String apiKey = settings.getApiKey();
 
         return switch (provider) {
-            case EMBEDDING_OPENAI -> createOpenAi(apiKey, model);
-            case EMBEDDING_ZHIPUAI -> createZhiPuAi(apiKey, model);
-            case EMBEDDING_OLLAMA -> createOllama(settings.getApiBase(), model);
+            case EMBEDDING_OPENAI -> createOpenAi(apiKey, model,
+                    coalesce(settings.getEmbeddingApiBase(), "https://api.openai.com"));
+            case EMBEDDING_ZHIPUAI -> createZhiPuAi(apiKey, model, settings.getEmbeddingApiBase());
+            case EMBEDDING_OLLAMA -> createOllama(
+                    coalesce(settings.getEmbeddingApiBase(), "http://localhost:11434"), model);
             default -> null;
         };
     }
 
-    private EmbeddingModel createOpenAi(String apiKey, String model) {
+    private EmbeddingModel createOpenAi(String apiKey, String model, String baseUrl) {
         OpenAiApi api = OpenAiApi.builder()
                 .apiKey(coalesce(apiKey, ""))
-                .baseUrl("https://api.openai.com")
+                .baseUrl(baseUrl)
                 .build();
         OpenAiEmbeddingOptions options = OpenAiEmbeddingOptions.builder()
                 .model(coalesce(model, "text-embedding-3-small"))
@@ -72,8 +74,10 @@ public class DynamicEmbeddingModelFactory {
         return new OpenAiEmbeddingModel(api, MetadataMode.EMBED, options);
     }
 
-    private EmbeddingModel createZhiPuAi(String apiKey, String model) {
-        ZhiPuAiApi api = new ZhiPuAiApi(coalesce(apiKey, ""));
+    private EmbeddingModel createZhiPuAi(String apiKey, String model, String baseUrl) {
+        ZhiPuAiApi api = (baseUrl != null && !baseUrl.isBlank())
+                ? new ZhiPuAiApi(coalesce(apiKey, ""), baseUrl.trim())
+                : new ZhiPuAiApi(coalesce(apiKey, ""));
         ZhiPuAiEmbeddingOptions options = ZhiPuAiEmbeddingOptions.builder()
                 .model(coalesce(model, "embedding-2"))
                 .build();

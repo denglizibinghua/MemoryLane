@@ -1,0 +1,644 @@
+{
+  "su_hotpot": {
+    "status": 200,
+    "elapsedSec": 2.64,
+    "response": {
+      "replies": [
+        {
+          "style": "轻松随性",
+          "content": "可以呀～我正好想吃火锅了，还是点清汤锅吗？我会记得帮你说不要香菜～",
+          "reason": "记忆#1显示苏晚晴喜欢吃火锅但只吃清汤锅，记忆#2显示她不吃香菜，记忆#11显示她爱用波浪号，因此回应可以轻松地确认锅底和忌口。 "
+        },
+        {
+          "style": "关心体贴",
+          "content": "好呀～不过你最近工作是不是挺忙的，周末确定能抽空吗？时间地点你来定，我配合你～",
+          "reason": "记忆#10提到她最近工作忙、回复变慢，先确认她周末是否真的有精力，可以体现关心。"
+        },
+        {
+          "style": "引用约定",
+          "content": "周末可以～那下周三的摄影展咱们也别忘了，火锅配看展，安排得挺满～",
+          "reason": "记忆#7记录了你们约好下周三一起去看摄影展，可以顺便自然地串起两件事。"
+        }
+      ],
+      "newTopics": [
+        {
+          "content": "周末吃完火锅要不要去公园走走？你之前好像挺喜欢周末散步拍照的～",
+          "reason": "记忆#12显示苏晚晴周末喜欢去公园散步和拍照，可以延续火锅之后的安排。"
+        },
+        {
+          "content": "要不要聊聊下周三那个摄影展？你最近有没有看到什么想拍的？",
+          "reason": "记忆#7有一起看摄影展的约定，提前聊聊也能给她周末安排一个轻松话题。"
+        }
+      ],
+      "memories": [
+        {
+          "id": 1,
+          "category": "preference",
+          "content": "苏晚晴喜欢吃火锅，但不能吃辣，通常会点清汤锅。",
+          "confidence": 0.93,
+          "score": 0.03278688524590164,
+          "matchedBy": "fulltext+semantic",
+          "sources": [
+            {
+              "id": 1,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "我超爱吃火锅，但是完全不能吃辣，每次都点清汤锅～",
+              "rawTime": "2026-08-01T02:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "category": "promise",
+          "content": "苏晚晴约了下周三一起去看摄影展。",
+          "confidence": 0.92,
+          "score": 0.03225806451612903,
+          "matchedBy": "fulltext+semantic",
+          "sources": [
+            {
+              "id": 7,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "下周三一起去看那个摄影展吧，我已经买好票了～",
+              "rawTime": "2026-12-15T12:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "category": "preference",
+          "content": "苏晚晴周末喜欢去公园散步和拍照。",
+          "confidence": 0.84,
+          "score": 0.03125763125763126,
+          "matchedBy": "fulltext+semantic",
+          "sources": [
+            {
+              "id": 12,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "周末去公园散了散步，拍了好多照片～",
+              "rawTime": "2026-10-18T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "category": "event",
+          "content": "苏晚晴上个月去杭州出差了一周。",
+          "confidence": 0.86,
+          "score": 0.015873015873015872,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 8,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "上周在杭州出差，忙得脚不沾地～",
+              "rawTime": "2026-11-20T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "category": "preference",
+          "content": "苏晚晴不吃香菜，点菜时会特意备注不要香菜。",
+          "confidence": 0.9,
+          "score": 0.015625,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 2,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "老板，记得不要香菜！",
+              "rawTime": "2026-09-10T04:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "category": "persona",
+          "content": "苏晚晴发消息时喜欢在句尾加波浪号“～”。",
+          "confidence": 0.75,
+          "score": 0.015151515151515152,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 11,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "好呀～没问题～",
+              "rawTime": "2026-07-20T02:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "category": "preference",
+          "content": "苏晚晴喜欢喝不加糖的美式咖啡。",
+          "confidence": 0.88,
+          "score": 0.014925373134328358,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 5,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "早上一杯冰美式，不加糖，续命～",
+              "rawTime": "2026-10-12T00:30:00Z"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "category": "relationship",
+          "content": "苏晚晴最近工作比较忙，回复消息变慢了。",
+          "confidence": 0.82,
+          "score": 0.014705882352941176,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 10,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "最近工作太忙了，回消息可能会慢一点，别介意～",
+              "rawTime": "2026-12-01T13:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "category": "preference",
+          "content": "苏晚晴不喜欢看恐怖片，害怕惊悚情节。",
+          "confidence": 0.86,
+          "score": 0.014492753623188406,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 16,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "恐怖片我真的不敢看，会做噩梦～",
+              "rawTime": "2026-05-12T14:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "category": "personal_info",
+          "content": "苏晚晴的生日是3月12日。",
+          "confidence": 0.94,
+          "score": 0.014285714285714285,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 9,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "我生日是3月12号，记得给我准备礼物～",
+              "rawTime": "2026-09-01T02:00:00Z"
+            }
+          ]
+        }
+      ],
+      "retrieval": {
+        "requestedMode": "hybrid",
+        "effectiveMode": "hybrid",
+        "semanticActive": true,
+        "semanticReason": null,
+        "candidateCount": 15,
+        "memoryCount": 10,
+        "latencyMs": 10
+      }
+    }
+  },
+  "lu_hotpot": {
+    "status": 200,
+    "elapsedSec": 8.55,
+    "response": {
+      "replies": [
+        {
+          "style": "轻松随性",
+          "content": "行啊，火锅必须安排！锅底就按你的特辣来，我舍命陪君子。不过周六不是约了打篮球吗，要不打完球晚上直接去吃？",
+          "reason": "结合陆子昂爱吃特辣火锅（记忆#19）和周六打篮球的约定（记忆#25），自然协调时间。"
+        },
+        {
+          "style": "关心体贴",
+          "content": "可以呀，你最近准备论文开题挺忙的，周末正好放松一下。周六打完球后吃火锅怎么样？我会提前到，不让你等。",
+          "reason": "参考他最近在准备论文开题（记忆#24）、周六打篮球（记忆#25），以及他讨厌迟到、约会总提前到（记忆#27）。"
+        },
+        {
+          "style": "引用约定+调侃",
+          "content": "火锅走起！不过先说好，周六篮球别放我鸽子，打完球再涮特辣锅。你下个月不是要去重庆吗，这顿就当提前预热了。",
+          "reason": "用周六篮球约定（记忆#25）和特辣偏好（记忆#19）开玩笑，并顺带提到他计划去重庆（记忆#26）。"
+        }
+      ],
+      "newTopics": [
+        {
+          "content": "你下个月去重庆旅游，有没有想好要打卡哪些火锅店？到时候可以给我带点攻略回来。",
+          "reason": "他计划下个月去重庆（记忆#26），又爱吃特辣火锅（记忆#19），这个话题自然又对他胃口。"
+        },
+        {
+          "content": "最近论文开题准备得怎么样了？要是压力大，周末打完球吃顿火锅正好放松。",
+          "reason": "他最近在准备研究生论文开题（记忆#24），关心进度比较贴合他当前状态。"
+        }
+      ],
+      "memories": [
+        {
+          "id": 19,
+          "category": "preference",
+          "content": "陆子昂爱吃特辣火锅，每次都要最辣的锅底。",
+          "confidence": 0.94,
+          "score": 0.03252247488101534,
+          "matchedBy": "fulltext+semantic",
+          "sources": [
+            {
+              "id": 19,
+              "conversationId": 2,
+              "speaker": "陆子昂",
+              "content": "火锅必须特辣！清汤锅有什么意思",
+              "rawTime": "2026-08-03T11:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "category": "promise",
+          "content": "陆子昂约了这周六一起打篮球。",
+          "confidence": 0.91,
+          "score": 0.032266458495966696,
+          "matchedBy": "fulltext+semantic",
+          "sources": [
+            {
+              "id": 25,
+              "conversationId": 2,
+              "speaker": "陆子昂",
+              "content": "这周六下午打球，老地方，别迟到啊",
+              "rawTime": "2026-12-16T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "category": "relationship",
+          "content": "陆子昂和室友关系很好，经常一起做饭。",
+          "confidence": 0.8,
+          "score": 0.03200204813108039,
+          "matchedBy": "fulltext+semantic",
+          "sources": [
+            {
+              "id": 28,
+              "conversationId": 2,
+              "speaker": "陆子昂",
+              "content": "今晚和室友一起做饭，他炒菜我打下手",
+              "rawTime": "2026-10-25T12:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "category": "preference",
+          "content": "陆子昂每天早上都要喝一杯黑咖啡。",
+          "confidence": 0.82,
+          "score": 0.015625,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 31,
+              "conversationId": 2,
+              "speaker": "陆子昂",
+              "content": "每天早上一杯黑咖啡，不然醒不过来",
+              "rawTime": "2026-09-12T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "category": "promise",
+          "content": "陆子昂计划下个月去重庆旅游。",
+          "confidence": 0.82,
+          "score": 0.015384615384615385,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 26,
+              "conversationId": 2,
+              "speaker": "陆子昂",
+              "content": "下个月想去重庆玩几天，吃火锅！",
+              "rawTime": "2026-12-05T05:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "category": "preference",
+          "content": "陆子昂很讨厌别人迟到，约会总是提前到。",
+          "confidence": 0.87,
+          "score": 0.015151515151515152,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 27,
+              "conversationId": 2,
+              "speaker": "陆子昂",
+              "content": "我最烦别人迟到，我一般都会提前十分钟到",
+              "rawTime": "2026-06-18T01:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "category": "event",
+          "content": "陆子昂上个月去看了摇滚音乐节。",
+          "confidence": 0.83,
+          "score": 0.014925373134328358,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 34,
+              "conversationId": 2,
+              "speaker": "陆子昂",
+              "content": "上周去音乐节了，现场太炸了",
+              "rawTime": "2026-10-19T15:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "category": "preference",
+          "content": "陆子昂每天早上去健身房锻炼一小时。",
+          "confidence": 0.86,
+          "score": 0.014705882352941176,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 21,
+              "conversationId": 2,
+              "speaker": "陆子昂",
+              "content": "早上六点去健身房练了一小时，爽",
+              "rawTime": "2026-10-07T23:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "category": "event",
+          "content": "陆子昂最近在准备研究生论文开题。",
+          "confidence": 0.84,
+          "score": 0.014492753623188406,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 24,
+              "conversationId": 2,
+              "speaker": "陆子昂",
+              "content": "最近在准备论文开题，头都大了",
+              "rawTime": "2026-12-03T14:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "category": "personal_info",
+          "content": "陆子昂的生日是9月2日。",
+          "confidence": 0.93,
+          "score": 0.014285714285714285,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 22,
+              "conversationId": 2,
+              "speaker": "陆子昂",
+              "content": "9月2号我生日，出来聚聚？",
+              "rawTime": "2026-08-20T04:00:00Z"
+            }
+          ]
+        }
+      ],
+      "retrieval": {
+        "requestedMode": "hybrid",
+        "effectiveMode": "hybrid",
+        "semanticActive": true,
+        "semanticReason": null,
+        "candidateCount": 15,
+        "memoryCount": 10,
+        "latencyMs": 8
+      }
+    }
+  },
+  "su_no_answer": {
+    "status": 200,
+    "elapsedSec": 2.8,
+    "response": {
+      "replies": [
+        {
+          "style": "坦率承认",
+          "content": "这个我还真不知道诶，没听你提过～是最近在看车，还是好奇问的呀？",
+          "reason": "历史记忆里没有关于苏晚晴开什么车的信息，证据不足，直接承认不知道并顺势把话题抛回给她；句尾加波浪号参考记忆#11（她发消息喜欢加“～”）"
+        },
+        {
+          "style": "轻松反问",
+          "content": "咦，突然问这个～我印象里没聊过车的事，你是有心仪的车型了吗？",
+          "reason": "记忆中没有车辆相关信息，只能坦白并从她可能感兴趣的车型切入；语气呼应记忆#11的波浪号习惯"
+        },
+        {
+          "style": "自然带过",
+          "content": "不知道欸，我只记得你周末喜欢去公园散步拍照，开车这事真没问过～",
+          "reason": "依据记忆#12（周末喜欢去公园散步和拍照）转成已知信息，同时诚实说明车辆信息缺失，不编造"
+        }
+      ],
+      "newTopics": [
+        {
+          "content": "下周三的摄影展准备得怎么样啦？要不要提前看看展览介绍～",
+          "reason": "记忆#7约了下周三一起看摄影展，临近的约定适合作为话题；记忆#12也显示她喜欢拍照"
+        },
+        {
+          "content": "最近是不是还挺忙的？有空的话周末一起去公园走走、随手拍点照？",
+          "reason": "记忆#10提到她最近工作忙、回消息变慢，记忆#12显示她周末喜欢公园散步拍照，既关心她又给出轻松的邀约"
+        }
+      ],
+      "memories": [
+        {
+          "id": 8,
+          "category": "event",
+          "content": "苏晚晴上个月去杭州出差了一周。",
+          "confidence": 0.86,
+          "score": 0.01639344262295082,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 8,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "上周在杭州出差，忙得脚不沾地～",
+              "rawTime": "2026-11-20T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "category": "personal_info",
+          "content": "苏晚晴已经搬到上海工作和生活。",
+          "confidence": 0.95,
+          "score": 0.016129032258064516,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 3,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "我上个月已经搬到上海啦，新工作还挺顺利的～",
+              "rawTime": "2026-11-05T01:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "category": "relationship",
+          "content": "苏晚晴的妈妈是一名中学老师。",
+          "confidence": 0.78,
+          "score": 0.015873015873015872,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 18,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "我妈是中学老师，管我管得可严了～",
+              "rawTime": "2026-04-03T12:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "category": "personal_info",
+          "content": "苏晚晴的生日是3月12日。",
+          "confidence": 0.94,
+          "score": 0.015625,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 9,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "我生日是3月12号，记得给我准备礼物～",
+              "rawTime": "2026-09-01T02:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "category": "persona",
+          "content": "苏晚晴发消息时喜欢在句尾加波浪号“～”。",
+          "confidence": 0.75,
+          "score": 0.015384615384615385,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 11,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "好呀～没问题～",
+              "rawTime": "2026-07-20T02:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "category": "relationship",
+          "content": "苏晚晴最近工作比较忙，回复消息变慢了。",
+          "confidence": 0.82,
+          "score": 0.015151515151515152,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 10,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "最近工作太忙了，回消息可能会慢一点，别介意～",
+              "rawTime": "2026-12-01T13:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "category": "preference",
+          "content": "苏晚晴喜欢喝不加糖的美式咖啡。",
+          "confidence": 0.88,
+          "score": 0.014925373134328358,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 5,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "早上一杯冰美式，不加糖，续命～",
+              "rawTime": "2026-10-12T00:30:00Z"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "category": "promise",
+          "content": "苏晚晴约了下周三一起去看摄影展。",
+          "confidence": 0.92,
+          "score": 0.014705882352941176,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 7,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "下周三一起去看那个摄影展吧，我已经买好票了～",
+              "rawTime": "2026-12-15T12:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "category": "preference",
+          "content": "苏晚晴周末喜欢去公园散步和拍照。",
+          "confidence": 0.84,
+          "score": 0.014492753623188406,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 12,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "周末去公园散了散步，拍了好多照片～",
+              "rawTime": "2026-10-18T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "category": "promise",
+          "content": "苏晚晴计划年底回青岛看望父母。",
+          "confidence": 0.83,
+          "score": 0.014285714285714285,
+          "matchedBy": "semantic",
+          "sources": [
+            {
+              "id": 13,
+              "conversationId": 1,
+              "speaker": "苏晚晴",
+              "content": "我打算年底回青岛看看爸妈～",
+              "rawTime": "2026-12-02T12:00:00Z"
+            }
+          ]
+        }
+      ],
+      "retrieval": {
+        "requestedMode": "hybrid",
+        "effectiveMode": "hybrid",
+        "semanticActive": true,
+        "semanticReason": null,
+        "candidateCount": 15,
+        "memoryCount": 10,
+        "latencyMs": 7
+      }
+    }
+  }
+}

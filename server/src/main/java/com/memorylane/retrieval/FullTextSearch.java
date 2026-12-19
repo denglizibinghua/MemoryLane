@@ -4,13 +4,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * PostgreSQL tsvector 全文搜索。
  *
- * <p>使用 {@code to_tsquery('simple', query)} 将用户输入转为 tsquery，
- * 通过 {@code ts_rank(fts, query, 1)} 计算排名，限制 20 条结果。
+ * <p>中文按字符 bigram 组合为 OR 查询（每个 bigram 内部用 AND），
+ * 避免把整句每个汉字都要求命中导致自然语言问题全部漏检；
+ * ASCII 词按前缀匹配。通过 {@code ts_rank(fts, query, 1)} 计算排名。
  */
 @Component
 @RequiredArgsConstructor
@@ -42,7 +45,7 @@ public class FullTextSearch {
         if (contactId != null) {
             sql.append(" AND m.contact_id = ?");
         }
-        sql.append(" ORDER BY score DESC LIMIT ?");
+        sql.append(" ORDER BY score DESC, m.id ASC LIMIT ?");
 
         Object[] params;
         if (contactId != null) {
@@ -62,21 +65,69 @@ public class FullTextSearch {
                 rs.getString("category"),
                 rs.getLong("id"),
                 rs.getLong("contact_id"),
-                rs.getString("contact_name")
+                rs.getString("contact_name"),
+                "fulltext"
         ));
     }
 
     /**
-     * "发烧" → "发 & 烧"
-     * "lim发烧" → "lim & 发 & 烧"
+     * 把用户输入转为 tsquery：
+     * <ul>
+     *   <li>连续中文按 bigram 切分，每个 bigram 内部用 AND（如 {@code (火 & 锅)}），
+     *       多个 bigram 之间用 OR；单字保留为单字 token。</li>
+     *   <li>ASCII 字母数字词转为小写；长度 ≥2 时加 {@code :*} 前缀匹配。</li>
+     * </ul>
+     * 例："周末一起吃火锅吗？" → "(周 & 末) | (末 & 一) | ... | (火 & 锅) | ..."
+     * 只要命中任意相邻两字组合即可召回，再由 ts_rank 排序。
      */
     static String toTsQuery(String query) {
         if (query == null || query.isBlank()) return "";
-        // 在 CJK 字符两侧插入空格，让每个汉字成为独立查询 token
-        String cjkSplit = query.replaceAll("([\\u4E00-\\u9FFF])", " $1 ");
-        String cleaned = cjkSplit.replaceAll("[^\\u4E00-\\u9FFFa-zA-Z0-9]", " ");
-        String[] words = cleaned.trim().split("\\s+");
-        if (words.length == 0 || (words.length == 1 && words[0].isEmpty())) return "";
-        return String.join(" & ", words);
+        Set<String> terms = new LinkedHashSet<>();
+        StringBuilder cjk = new StringBuilder();
+        StringBuilder ascii = new StringBuilder();
+
+        for (int i = 0; i < query.length(); ) {
+            int cp = query.codePointAt(i);
+            i += Character.charCount(cp);
+            if (isCjk(cp)) {
+                flushAscii(ascii, terms);
+                cjk.appendCodePoint(cp);
+            } else if ((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || (cp >= '0' && cp <= '9')) {
+                flushCjk(cjk, terms);
+                ascii.appendCodePoint(Character.toLowerCase(cp));
+            } else {
+                flushCjk(cjk, terms);
+                flushAscii(ascii, terms);
+            }
+        }
+        flushCjk(cjk, terms);
+        flushAscii(ascii, terms);
+
+        if (terms.isEmpty()) return "";
+        return String.join(" | ", terms);
+    }
+
+    private static boolean isCjk(int cp) {
+        return (cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0x3400 && cp <= 0x4DBF);
+    }
+
+    private static void flushAscii(StringBuilder ascii, Set<String> terms) {
+        if (ascii.length() == 0) return;
+        String word = ascii.toString();
+        ascii.setLength(0);
+        terms.add(word.length() >= 2 ? word + ":*" : word);
+    }
+
+    private static void flushCjk(StringBuilder cjk, Set<String> terms) {
+        if (cjk.length() == 0) return;
+        String run = cjk.toString();
+        cjk.setLength(0);
+        if (run.length() == 1) {
+            terms.add(run);
+            return;
+        }
+        for (int i = 0; i < run.length() - 1; i++) {
+            terms.add("(" + run.charAt(i) + " & " + run.charAt(i + 1) + ")");
+        }
     }
 }

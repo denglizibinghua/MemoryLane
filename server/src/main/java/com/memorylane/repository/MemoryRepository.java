@@ -22,6 +22,8 @@ public interface MemoryRepository extends JpaRepository<Memory, Long> {
 
     List<Memory> findByContactIdAndValidUntilIsNull(Long contactId);
 
+    List<Memory> findByContactIdAndValidUntilIsNotNullOrderByValidUntilDesc(Long contactId);
+
     List<Memory> findByContactId(Long contactId);
 
     void deleteByContactId(Long contactId);

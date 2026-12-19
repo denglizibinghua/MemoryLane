@@ -1,0 +1,13 @@
+{
+  "ocrText": "夏柚: 周末一起去吃火锅吗？\n我: 好呀，你想吃什么锅底？\n夏柚: 我喜欢吃火锅，\n夏柚: 但是完全不能吃辣，\n夏柚: 每次都点清汤锅。\n夏柚: 我还约了下周三一起去看摄影展。",
+  "platform": "douyin",
+  "speakers": [
+    "夏柚"
+  ],
+  "messageCount": 6,
+  "engine": "vision",
+  "lineCount": 6,
+  "parsedCount": 6,
+  "needsReview": false,
+  "warnings": []
+}

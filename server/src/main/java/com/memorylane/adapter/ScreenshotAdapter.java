@@ -16,18 +16,15 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Screenshot input adapter — OCR chat records from screenshots via
- * multimodal LLM. Returns raw text that flows into the existing import pipeline
- * (TextPasteAdapter → parser chain → persist).
+ * multimodal LLM, falling back to Tesseract when the LLM fails or returns blank.
  *
- * <p>Uses the currently active {@link DelegatingChatModel} for OCR, so it
- * works with any provider that supports vision.
- *
- * <p>OCR 提示词来自 {@link PromptTemplateService}（key={@code ocr.screenshot.user}）。
- * 模板修改即时生效，无需重启。
+ * <p>Non-empty but malformed LLM output is returned as-is with the engine name
+ * "vision"; callers parse it and surface review warnings instead of silently importing.
  */
 @Slf4j
 @Component
@@ -48,34 +45,53 @@ public class ScreenshotAdapter {
         this.fallbackEnabled = fallbackEnabled;
     }
 
+    /** Outcome of one screenshot OCR attempt. */
+    public record OcrResult(String text, String engine, List<String> warnings) {}
+
     /**
      * Run OCR on a chat screenshot via multimodal LLM, with optional Tesseract fallback.
-     *
-     * @param image uploaded screenshot (PNG/JPEG)
-     * @return raw extracted text in chat record format
      */
     public String ocr(MultipartFile image) throws Exception {
+        return ocrDetailed(image).text();
+    }
+
+    /**
+     * Run OCR with engine metadata and warnings.
+     * Throws only when neither the multimodal model nor the local fallback produced text.
+     */
+    public OcrResult ocrDetailed(MultipartFile image) throws Exception {
+        String llmFailure;
         try {
-            return ocrViaLLM(image);
+            String text = ocrViaLLM(image);
+            return new OcrResult(text, "vision", new ArrayList<>());
         } catch (Exception e) {
-            if (fallbackEnabled && tesseractOcrService.isAvailable()) {
-                log.warn("LLM OCR failed ({}), attempting Tesseract fallback", e.getMessage());
-                String tesseractResult = ocrViaTesseract(image);
-                if (tesseractResult != null && !tesseractResult.isBlank()) {
-                    log.info("Tesseract fallback OK: {} chars", tesseractResult.length());
-                    return tesseractResult;
-                }
-                log.warn("Tesseract fallback also failed");
-            }
-            throw e;
+            llmFailure = describe(e);
+            log.warn("LLM OCR failed ({}), attempting fallback: enabled={}, tesseractAvailable={}",
+                    llmFailure, fallbackEnabled, tesseractOcrService.isAvailable());
         }
+
+        if (fallbackEnabled && tesseractOcrService.isAvailable()) {
+            String tesseractResult = ocrViaTesseract(image);
+            if (tesseractResult != null && !tesseractResult.isBlank()) {
+                log.info("Tesseract fallback OK: {} chars", tesseractResult.length());
+                List<String> warnings = new ArrayList<>();
+                warnings.add("AI 识图失败（" + llmFailure + "），已切换离线 OCR。说话人、时间和文字可能有误，请校对后再导入。");
+                return new OcrResult(tesseractResult.trim(), "tesseract", warnings);
+            }
+            throw new Exception("AI 识图失败（" + llmFailure + "），离线 OCR 也未能识别出文字");
+        }
+
+        String fallbackReason = !fallbackEnabled
+                ? "离线 OCR 回退已禁用"
+                : "离线 OCR 不可用：" + (tesseractOcrService.getUnavailableReason() != null
+                        ? tesseractOcrService.getUnavailableReason() : "未安装");
+        throw new Exception("AI 识图失败（" + llmFailure + "）；" + fallbackReason);
     }
 
     private String ocrViaLLM(MultipartFile image) throws Exception {
         log.info("LLM OCR: {} bytes, contentType={}", image.getSize(), image.getContentType());
 
         byte[] imageBytes = image.getBytes();
-
         String contentType = image.getContentType();
         if (contentType == null || contentType.isBlank()) {
             contentType = "image/png";
@@ -87,12 +103,14 @@ public class ScreenshotAdapter {
         UserMessage userMessage = new UserMessage(ocrPrompt, List.of(media));
 
         ChatResponse response = chatModel.call(new Prompt(List.of(userMessage)));
-        String text = response.getResult().getOutput().getText();
-
-        if (text == null || text.isBlank()) {
-            throw new RuntimeException("OCR 未识别到文字 — 截图可能不含可识别的聊天记录");
+        if (response == null || response.getResult() == null
+                || response.getResult().getOutput() == null) {
+            throw new RuntimeException("多模态模型返回空响应");
         }
-
+        String text = response.getResult().getOutput().getText();
+        if (text == null || text.isBlank()) {
+            throw new RuntimeException("多模态模型返回空白结果");
+        }
         log.info("LLM OCR extracted {} chars", text.length());
         return text.strip();
     }
@@ -109,5 +127,13 @@ public class ScreenshotAdapter {
             log.warn("Tesseract OCR error: {}", e.getMessage());
             return null;
         }
+    }
+
+    private static String describe(Throwable e) {
+        String msg = e.getMessage();
+        if (msg == null || msg.isBlank()) {
+            return e.getClass().getSimpleName();
+        }
+        return msg.length() > 200 ? msg.substring(0, 200) + "…" : msg;
     }
 }
