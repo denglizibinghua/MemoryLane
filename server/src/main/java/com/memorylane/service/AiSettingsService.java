@@ -122,6 +122,14 @@ public class AiSettingsService {
             settings.setEmbeddingApiBase(dto.getEmbeddingApiBase().isBlank()
                     ? null : dto.getEmbeddingApiBase().trim());
         }
+        if (dto.getEmbeddingApiKey() != null) {
+            String key = dto.getEmbeddingApiKey().trim();
+            if (key.isEmpty()) {
+                settings.setEmbeddingApiKey(null);
+            } else if (!looksMasked(key)) {
+                settings.setEmbeddingApiKey(key);
+            }
+        }
         if (!isBlank(dto.getAdvisorStyle())) {
             settings.setAdvisorStyle(dto.getAdvisorStyle());
         }
@@ -147,6 +155,10 @@ public class AiSettingsService {
         result.put("embeddingProvider", settings.getEmbeddingProvider());
         result.put("embeddingModel", settings.getEmbeddingModel());
         result.put("embeddingApiBase", settings.getEmbeddingApiBase());
+        result.put("embeddingApiKey", maskKey ? maskApiKey(settings.getEmbeddingApiKey()) : settings.getEmbeddingApiKey());
+        result.put("embeddingKeySource", isBlank(settings.getEmbeddingApiKey())
+                ? (isBlank(settings.getApiKey()) ? "none" : "chat")
+                : "custom");
         result.put("embeddingActive", delegatingEmbeddingModel.isEnabled());
         result.put("embeddingModelKey", delegatingEmbeddingModel.getModelKey());
         result.put("advisorStyle", settings.getAdvisorStyle() != null ? settings.getAdvisorStyle() : "default");
@@ -216,6 +228,61 @@ public class AiSettingsService {
         } catch (Exception e) {
             return Map.of("success", false, "message",
                     e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * Verify the embedding configuration without saving it. Uses the same
+     * draft-override rules as {@link #updateSettings}: blank dedicated key
+     * falls back to the chat key, a masked value keeps the stored key.
+     */
+    public Map<String, Object> testEmbeddingConnection(AiSettingsDTO dto) {
+        long start = System.currentTimeMillis();
+        try {
+            AiSettings testSettings = copyOf(loadOrCreateDefault());
+            if (dto != null) {
+                if (dto.getEmbeddingProvider() != null) {
+                    testSettings.setEmbeddingProvider(dto.getEmbeddingProvider());
+                }
+                if (dto.getEmbeddingModel() != null) {
+                    testSettings.setEmbeddingModel(dto.getEmbeddingModel());
+                }
+                if (dto.getEmbeddingApiBase() != null) {
+                    testSettings.setEmbeddingApiBase(dto.getEmbeddingApiBase().isBlank()
+                            ? null : dto.getEmbeddingApiBase().trim());
+                }
+                if (!isBlank(dto.getApiKey()) && !looksMasked(dto.getApiKey().trim())) {
+                    testSettings.setApiKey(dto.getApiKey().trim());
+                }
+                if (dto.getEmbeddingApiKey() != null) {
+                    String key = dto.getEmbeddingApiKey().trim();
+                    if (key.isEmpty()) {
+                        testSettings.setEmbeddingApiKey(null);
+                    } else if (!looksMasked(key)) {
+                        testSettings.setEmbeddingApiKey(key);
+                    }
+                }
+            }
+
+            EmbeddingModel model = embeddingModelFactory.create(testSettings);
+            if (model == null) {
+                return Map.of("success", false, "message", "当前 Embedding 服务商不支持或未配置");
+            }
+            float[] vector = model.embed("连接测试");
+            if (vector == null || vector.length == 0) {
+                return Map.of("success", false, "message", "嵌入服务返回了空向量");
+            }
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("success", true);
+            result.put("message", "连接成功，返回 " + vector.length + " 维向量");
+            result.put("dimension", vector.length);
+            result.put("modelKey", embeddingModelKey(testSettings));
+            result.put("latencyMs", System.currentTimeMillis() - start);
+            return result;
+        } catch (Exception e) {
+            String message = errorMessage(e);
+            return Map.of("success", false, "message", message,
+                    "latencyMs", System.currentTimeMillis() - start);
         }
     }
 
@@ -303,6 +370,7 @@ public class AiSettingsService {
         copy.setEmbeddingProvider(source.getEmbeddingProvider());
         copy.setEmbeddingModel(source.getEmbeddingModel());
         copy.setEmbeddingApiBase(source.getEmbeddingApiBase());
+        copy.setEmbeddingApiKey(source.getEmbeddingApiKey());
         copy.setAdvisorStyle(source.getAdvisorStyle());
         copy.setFactRerankEnabled(source.getFactRerankEnabled());
         copy.setCreatedAt(source.getCreatedAt());
@@ -328,6 +396,28 @@ public class AiSettingsService {
         return value == null || value.isBlank();
     }
 
+    private boolean looksMasked(String value) {
+        if (value == null) {
+            return false;
+        }
+        return value.startsWith("***") || (value.contains("...") && value.length() < 20);
+    }
+
+    private String errorMessage(Throwable error) {
+        Throwable current = error;
+        String message = null;
+        while (current != null) {
+            if (current.getMessage() != null && !current.getMessage().isBlank()) {
+                message = current.getMessage();
+            }
+            current = current.getCause();
+        }
+        if (message == null || message.isBlank()) {
+            message = error.getClass().getSimpleName();
+        }
+        return message.length() > 300 ? message.substring(0, 300) + "..." : message;
+    }
+
     /** Request payload for reading/updating/testing the AI provider settings. */
     @Data
     public static class AiSettingsDTO {
@@ -340,6 +430,7 @@ public class AiSettingsService {
         private String embeddingProvider;
         private String embeddingModel;
         private String embeddingApiBase;
+        private String embeddingApiKey;
         private String advisorStyle;
         private Boolean factRerankEnabled;
     }

@@ -51,7 +51,7 @@ public class DynamicEmbeddingModelFactory {
                 : settings.getEmbeddingProvider().toLowerCase();
 
         String model = settings.getEmbeddingModel();
-        String apiKey = settings.getApiKey();
+        String apiKey = resolveApiKey(settings);
 
         return switch (provider) {
             case EMBEDDING_OPENAI -> createOpenAi(apiKey, model,
@@ -61,6 +61,18 @@ public class DynamicEmbeddingModelFactory {
                     coalesce(settings.getEmbeddingApiBase(), "http://localhost:11434"), model);
             default -> null;
         };
+    }
+
+    /**
+     * Use the dedicated embedding key when configured; otherwise fall back to
+     * the chat provider key for backward compatibility.
+     */
+    static String resolveApiKey(AiSettings settings) {
+        String embeddingKey = settings.getEmbeddingApiKey();
+        if (embeddingKey != null && !embeddingKey.isBlank()) {
+            return embeddingKey.trim();
+        }
+        return settings.getApiKey();
     }
 
     private EmbeddingModel createOpenAi(String apiKey, String model, String baseUrl) {

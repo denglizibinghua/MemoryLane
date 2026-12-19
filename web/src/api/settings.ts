@@ -10,6 +10,7 @@ export interface AiSettings {
   embeddingProvider: string
   embeddingModel: string
   embeddingApiBase?: string
+  embeddingApiKey?: string
   advisorStyle: string
   factRerankEnabled: boolean
 }
@@ -23,11 +24,21 @@ export interface ProviderInfo {
   needsApiKey: boolean
 }
 
-export interface AiSettingsResponse extends AiSettings {
+export interface AiSettingsResponse extends Omit<AiSettings, 'embeddingApiKey'> {
   providers: ProviderInfo[]
   embeddingActive: boolean
   embeddingModelKey?: string | null
+  embeddingApiKey?: string | null
+  embeddingKeySource?: 'custom' | 'chat' | 'none'
   embeddingProviders: ProviderInfo[]
+}
+
+export interface EmbeddingTestResult {
+  success: boolean
+  message: string
+  dimension?: number
+  modelKey?: string
+  latencyMs?: number
 }
 
 export async function getAiSettings(): Promise<AiSettingsResponse> {
@@ -42,6 +53,11 @@ export async function updateAiSettings(settings: AiSettings): Promise<AiSettings
 
 export async function testAiConnection(settings: AiSettings): Promise<{ success: boolean; message: string }> {
   const res = await api.post('/settings/ai/test', settings)
+  return res.data
+}
+
+export async function testEmbeddingConnection(settings: AiSettings): Promise<EmbeddingTestResult> {
+  const res = await api.post('/settings/embedding/test', settings, { timeout: 60000 })
   return res.data
 }
 

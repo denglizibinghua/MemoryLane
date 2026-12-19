@@ -81,6 +81,41 @@ def generate_vectors(n: int, seed: int) -> np.ndarray:
     return (v / norms).astype(np.float32)
 
 
+def build_real_corpus(pool: np.ndarray, n: int, rng: np.random.Generator,
+                      noise_sigma: float = 0.03) -> np.ndarray:
+    """Reuse a pool of real embeddings, adding near-neighbour perturbations when n > pool."""
+    pool = np.asarray(pool, dtype=np.float32)
+    if pool.ndim != 2 or len(pool) == 0:
+        raise ValueError("real embedding pool must be a non-empty 2-D array")
+    if n <= len(pool):
+        idx = rng.choice(len(pool), size=n, replace=False)
+        out = pool[idx].copy()
+    else:
+        remaining = n - len(pool)
+        picks = rng.choice(len(pool), size=remaining, replace=True)
+        noise = rng.standard_normal((remaining, pool.shape[1])).astype(np.float32)
+        extra = pool[picks] + noise_sigma * noise
+        out = np.vstack([pool, extra]).astype(np.float32)
+        idx = rng.permutation(len(out))
+        out = out[idx]
+    norms = np.linalg.norm(out, axis=1, keepdims=True)
+    norms = np.maximum(norms, 1e-12)
+    return (out / norms).astype(np.float32)
+
+
+def sample_real_queries(pool: np.ndarray, num_queries: int,
+                        rng: np.random.Generator) -> np.ndarray:
+    pool = np.asarray(pool, dtype=np.float32)
+    if pool.ndim != 2 or len(pool) == 0:
+        raise ValueError("real query pool must be a non-empty 2-D array")
+    replace = len(pool) < num_queries
+    idx = rng.choice(len(pool), size=num_queries, replace=replace)
+    out = pool[idx].copy()
+    norms = np.linalg.norm(out, axis=1, keepdims=True)
+    norms = np.maximum(norms, 1e-12)
+    return (out / norms).astype(np.float32)
+
+
 def assign_contacts(n: int, rng: np.random.Generator) -> np.ndarray:
     small = max(20, n // 50)
     large = n // 2
@@ -168,20 +203,32 @@ def explain_text(cur, sql_text: str, params: tuple) -> list[str]:
     return [r[0] for r in cur.fetchall()]
 
 
-def bench_scale(cur, n: int, seed: int, num_queries: int) -> dict:
+def bench_scale(cur, n: int, seed: int, num_queries: int,
+                real_vectors: np.ndarray | None = None,
+                real_queries: np.ndarray | None = None) -> dict:
     conn = cur.connection
     conn.autocommit = False
     print(f"[{n}] preparing data ...", flush=True)
     rng = np.random.default_rng(seed + n)
-    vectors = generate_vectors(n, seed + n)
+    if real_vectors is not None:
+        vectors = build_real_corpus(real_vectors, n, rng)
+        corpus_source = "real_embedding_pool_with_perturbation"
+    else:
+        vectors = generate_vectors(n, seed + n)
+        corpus_source = "synthetic_random"
     contacts = assign_contacts(n, rng)
-    # queries: half random, half slightly perturbed real vectors (valid rows)
-    half = num_queries // 2
-    random_q = generate_vectors(half, seed + 777 + n)
-    idx = rng.choice(n, size=num_queries - half, replace=False)
-    perturbed = vectors[idx] + 0.15 * rng.standard_normal((num_queries - half, DIM)).astype(np.float32)
-    perturbed = perturbed / np.maximum(np.linalg.norm(perturbed, axis=1, keepdims=True), 1e-12)
-    queries = np.vstack([random_q, perturbed.astype(np.float32)])
+    if real_queries is not None and len(real_queries) > 0:
+        queries = sample_real_queries(real_queries, num_queries, rng)
+        query_source = "real_embedding_questions"
+    else:
+        # queries: half random, half slightly perturbed real vectors (valid rows)
+        half = num_queries // 2
+        random_q = generate_vectors(half, seed + 777 + n)
+        idx = rng.choice(n, size=num_queries - half, replace=False)
+        perturbed = vectors[idx] + 0.15 * rng.standard_normal((num_queries - half, DIM)).astype(np.float32)
+        perturbed = perturbed / np.maximum(np.linalg.norm(perturbed, axis=1, keepdims=True), 1e-12)
+        queries = np.vstack([random_q, perturbed.astype(np.float32)])
+        query_source = "synthetic_random_and_perturbed"
 
     cur.execute("DROP TABLE IF EXISTS bench_memories")
     cur.execute(f"""
@@ -212,6 +259,11 @@ def bench_scale(cur, n: int, seed: int, num_queries: int) -> dict:
         "n": n,
         "dim": DIM,
         "queries": num_queries,
+        "corpus_source": corpus_source,
+        "query_source": query_source,
+        "real_corpus_pool": int(len(real_vectors)) if real_vectors is not None else None,
+        "real_query_pool": int(len(real_queries)) if real_queries is not None else None,
+        "perturbation_sigma": 0.03 if real_vectors is not None and n > len(real_vectors) else None,
         "small_contact_rows": int((contacts == SMALL_CONTACT).sum()),
         "large_contact_rows": int((contacts == LARGE_CONTACT).sum()),
         "insert_seconds": round(insert_seconds, 2),

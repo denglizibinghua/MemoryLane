@@ -39,4 +39,14 @@ class TesseractOcrServiceTest {
         Files.write(tessdata.resolve("chi_sim.traineddata"), new byte[]{0});
         assertEquals("chi_sim", new TesseractOcrService(dir.toString()).getResolvedLanguage());
     }
+
+    @Test
+    void normalizesSpacesInChineseOcrText() {
+        String raw = "苏 晚 晴\r\n\r\n周 末 一 起 去 吃 火 锅 吗 ?\r\n2026-12-19 09:15] 我 : 有 空 的 , 怎 么 了 ?  ";
+        String normalized = TesseractOcrService.normalizeOcrText(raw);
+        assertEquals(
+                "苏晚晴\n\n周末一起去吃火锅吗?\n2026-12-19 09:15] 我:有空的,怎么了?",
+                normalized);
+        assertNull(TesseractOcrService.normalizeOcrText(null));
+    }
 }

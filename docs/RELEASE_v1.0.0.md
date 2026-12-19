@@ -4,7 +4,7 @@
 
 ## 验证环境
 
-- 代码基线：`v0.8.0` 系列（未提交工作区），新增 Flyway `V13`、`V14`、`V15`。
+- 代码基线：`v0.8.0` 系列 + v1.0.0（`fddb7b1`）及后续 V16 补强，新增 Flyway `V13`–`V16`。
 - 后端：Java 17、Spring Boot 3.4.4、Spring AI 1.0.0-M6；前端：Vue 3.5 + Vite 6。
 - 数据库：PostgreSQL 16 + pgvector 0.8.6；本地与 Docker（`pgvector/pgvector:pg16`）均验证。
 - 评测模型：`deepseek-flash`（temperature 0）；本地嵌入 `Xenova/bge-small-zh-v1.5` ONNX（512 维）。
@@ -81,13 +81,19 @@ holdout 回答质量（top-5 记忆 + 独立评审）：全文 96.77%，语义/�
 6. 军师「资料查询」：问「她有什么约定？」→ 工具调用；说「提醒我 12月25日晚上7点给她带咖啡」→ 提案卡片 → 确认创建。
 7. 提醒页确认自动检测的 pending 提醒。
 
+## 后续补强（当前代码状态，V16）
+
+- **独立 Embedding API Key + 草稿试连**（迁移 `V16__embedding_api_key.sql`）：`ai_settings.embedding_api_key` 与 `embedding_api_base` 一样独立于聊天模型；留空回退聊天 `api_key`。设置页脱敏显示专用 Key、支持「改用聊天模型 API Key」和「测试嵌入连接」；`POST /api/v1/settings/embedding/test` 只用已保存值+草稿覆盖试连、不写库，返回维度/模型空间/耗时。实测独立鉴权 Mock 下专用 Key 成功（8 维）、空 Key 回退聊天 Key 返回 401；本地 BGE 返回 512 维；浏览器 UI 保存/脱敏/清除全流程通过。
+- **真实 BGE 向量 ANN 复测**（`eval/real_vector_ann_eval.py`，`eval/results/m3_real_vector_ann.json`）：600 条虚构语料 + 127 条真实问题嵌入，1k/10k/100k、40 查询/规模。10k 精确全局 P95 27.5ms、小联系人 1.5ms；100k 精确全局 354.8ms，HNSW ef100 重合仅 0.352（ef400 0.535），IVFFlat(lists=316) probes30 重合 0.995、P95 19.5ms。个人规模仍不新增默认索引迁移；数万以上部署优先评估 IVFFlat 并以实际过滤条件复测。
+- **离线 OCR 多样本量化**（`eval/generate_ocr_samples.py`、`eval/ocr_fallback_eval.py`）：6 张虚构截图（浅/深色、群聊、QQ、纯文本、噪声模糊）均回退 Tesseract 且 `needsReview=true`；平均字符相似度 0.759、字符召回 0.696、解析条数比 0.717；纯文本导出最好（相似度 0.992、6/6 解析），气泡截图说话人恢复 0/6。`TesseractOcrService.normalizeOcrText` 折叠 chi_sim 汉字/标点间空格后，纯文本样本解析由 5/6 提升到 6/6，预览更可读。
+
 ## 剩余限制
 
-- 向量索引：未建立 HNSW/IVFFlat 正式迁移，超大数据量（>10 万）全局精确检索可能变慢；按需在部署侧加索引即可回退。
+- 向量索引：未建立 HNSW/IVFFlat 正式迁移，当前个人规模保留精确搜索；真实向量基准显示 100k 全局精确约 355ms、IVFFlat probes30 可降至约 20ms/0.995 重合，但真实查询还带模型/维度/联系人过滤，数万以上部署需按实际过滤条件验证后再加索引（可 `DROP INDEX` 回退）。
 - 需求路由：`auto` 使用可解释规则（非模型分类），对复杂/混合意图可能保守地落到「生成回复」；可手动选择需求。
 - 重排：仅对查事实且开启设置时生效，会增加约 0.8–1.5 秒与模型 tokens；不改变查事实以外的延迟。
-- OCR：离线 Tesseract 对说话人、时间戳识别不可靠，依赖预览校对；仅用 1 张合成截图做了容器量化。
+- OCR：离线 Tesseract 在 6 张合成样本上平均字符相似度 0.759、解析比 0.717、说话人恢复 0/6；彩色气泡短句会漏检、形近字与时间戳前缀易错，依赖 `needsReview/warnings` 与预览校对，尚无真实截图/多字体覆盖。
 - 事件时间：只提取文本中明确给出的日期/时刻；相对时间（「下周」「过几天」）或未给时间时保持为空，不推算。
 - 资料查询工具：仅支持单个联系人和只读查询 + 提醒提案；不支持跨联系人全局查询或自动修改记忆。
-- 聊天与嵌入共用 `ai_settings.api_key`（只有 API Base 独立）；跨 provider 混用（如 DeepSeek 聊天 + OpenAI 嵌入）时需要自行确认密钥兼容性。
+- 聊天与嵌入现可分别配置 API Base 与 API Key（V16，嵌入 Key 留空回退聊天 Key）；设置页可测试嵌入连接后再回填向量。
 - 知识库仍为单用户本地部署，无多租户/登录鉴权与 CSRF 防护（只应在可信本地网络使用）；AGPL-3.0 协议不变。

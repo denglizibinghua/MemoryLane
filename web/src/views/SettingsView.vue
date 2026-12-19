@@ -204,7 +204,70 @@
                   只用于嵌入请求，不影响上面的聊天模型地址；留空使用默认地址：{{ embeddingApiPlaceholder }}
                 </p>
               </el-form-item>
+
+              <el-form-item label="Embedding API Key（可选）">
+                <el-input
+                  v-model="form.embeddingApiKey"
+                  type="password"
+                  show-password
+                  :placeholder="embeddingKeyPlaceholder"
+                  @input="onEmbeddingApiKeyInput"
+                  @focus="onEmbeddingApiKeyFocus"
+                />
+                <p v-if="!embeddingApiKeyModified" class="field-hint">
+                  {{
+                    embeddingKeySource === 'custom'
+                      ? '已保存的嵌入专用密钥已脱敏显示，留空则保持不变；直接输入新密钥可替换。'
+                      : '当前沿用聊天模型 API Key；聊天与嵌入使用不同服务商时，在这里填独立的嵌入密钥。'
+                  }}
+                </p>
+                <p v-else-if="!form.embeddingApiKey" class="field-hint">
+                  保存后将清除专用密钥，改为沿用聊天模型 API Key。
+                </p>
+                <p v-else class="field-hint">
+                  保存后嵌入请求使用这个密钥，不影响聊天模型密钥。
+                </p>
+                <p v-if="embeddingKeySource === 'custom' && !embeddingApiKeyModified" class="field-hint">
+                  <el-button link type="primary" size="small" @click="clearEmbeddingApiKey">
+                    改用聊天模型 API Key
+                  </el-button>
+                </p>
+              </el-form-item>
             </el-form>
+
+            <template v-if="form.embeddingEnabled">
+              <div class="section-actions">
+                <el-button
+                  type="success"
+                  plain
+                  :loading="testingEmbedding"
+                  @click="handleTestEmbedding"
+                >
+                  测试嵌入连接
+                </el-button>
+              </div>
+              <div
+                v-if="embeddingTestResult"
+                class="status-band"
+                :class="embeddingTestResult.success ? 'is-success' : 'is-danger'"
+                role="status"
+              >
+                <el-icon :size="14">
+                  <component :is="embeddingTestResult.success ? CircleCheck : WarningFilled" />
+                </el-icon>
+                <span class="status-text">
+                  {{ embeddingTestResult.message }}<template v-if="embeddingTestResult.latencyMs != null">（{{ embeddingTestResult.latencyMs }}ms）</template>
+                </span>
+                <button
+                  type="button"
+                  class="status-close"
+                  aria-label="关闭嵌入测试结果"
+                  @click="embeddingTestResult = null"
+                >
+                  <el-icon :size="12"><Close /></el-icon>
+                </button>
+              </div>
+            </template>
 
             <div class="embedding-status" aria-live="polite">
               <div class="embedding-status-head">
@@ -459,7 +522,9 @@ import {
   getOcrStatus,
   getEmbeddingStatus,
   reindexEmbeddings,
+  testEmbeddingConnection,
   type AiSettings,
+  type EmbeddingTestResult,
   type ProviderInfo,
   type PromptTemplateMeta,
   type OcrStatus,
@@ -512,7 +577,11 @@ const loading = ref(false)
 const loadError = ref('')
 const saving = ref(false)
 const testing = ref(false)
+const testingEmbedding = ref(false)
 const apiKeyModified = ref(false)
+const embeddingApiKeyModified = ref(false)
+const embeddingKeySource = ref<'custom' | 'chat' | 'none'>('none')
+const embeddingTestResult = ref<EmbeddingTestResult | null>(null)
 const testResult = ref<{ success: boolean; message: string } | null>(null)
 
 const form = ref<AiSettings>({
@@ -525,6 +594,7 @@ const form = ref<AiSettings>({
   embeddingProvider: 'openai',
   embeddingModel: '',
   embeddingApiBase: '',
+  embeddingApiKey: '',
   advisorStyle: 'default',
   factRerankEnabled: false,
 })
@@ -543,6 +613,12 @@ const embeddingApiPlaceholder = computed(() =>
     : form.value.embeddingProvider === 'zhipuai'
       ? 'https://open.bigmodel.cn/api/paas'
       : 'https://api.openai.com'
+)
+
+const embeddingKeyPlaceholder = computed(() =>
+  form.value.embeddingProvider === 'ollama'
+    ? '本地 Ollama 无需密钥'
+    : '留空沿用聊天模型 API Key'
 )
 
 const reindexSummary = computed(() => {
@@ -602,6 +678,25 @@ function isMaskedApiKey(key: string): boolean {
 
 function onApiKeyInput() {
   apiKeyModified.value = true
+}
+
+function onEmbeddingApiKeyInput() {
+  embeddingApiKeyModified.value = true
+  embeddingTestResult.value = null
+}
+
+function onEmbeddingApiKeyFocus(event: FocusEvent) {
+  if (embeddingApiKeyModified.value) return
+  const input = event.target as HTMLInputElement | null
+  if (input && embeddingKeySource.value === 'custom' && isMaskedApiKey(form.value.embeddingApiKey || '')) {
+    input.select()
+  }
+}
+
+function clearEmbeddingApiKey() {
+  form.value.embeddingApiKey = ''
+  embeddingApiKeyModified.value = true
+  embeddingTestResult.value = null
 }
 
 function selectProvider(key: string) {
@@ -674,6 +769,10 @@ async function loadSettings() {
     form.value.embeddingProvider = data.embeddingProvider || 'openai'
     form.value.embeddingModel = data.embeddingModel || ''
     form.value.embeddingApiBase = data.embeddingApiBase || ''
+    form.value.embeddingApiKey = data.embeddingApiKey || ''
+    embeddingApiKeyModified.value = false
+    embeddingKeySource.value = (data.embeddingKeySource as 'custom' | 'chat' | 'none') || (data.embeddingApiKey ? 'custom' : 'none')
+    embeddingTestResult.value = null
     form.value.advisorStyle = data.advisorStyle || 'default'
     form.value.factRerankEnabled = data.factRerankEnabled ?? false
     embeddingActive.value = data.embeddingActive ?? false
@@ -718,6 +817,21 @@ async function handleTest() {
   }
 }
 
+async function handleTestEmbedding() {
+  testingEmbedding.value = true
+  embeddingTestResult.value = null
+  try {
+    embeddingTestResult.value = await testEmbeddingConnection(buildPayload())
+  } catch (e: any) {
+    embeddingTestResult.value = {
+      success: false,
+      message: e?.response?.data?.message || e?.message || '嵌入连接测试失败',
+    }
+  } finally {
+    testingEmbedding.value = false
+  }
+}
+
 async function handleSave() {
   saving.value = true
   try {
@@ -729,6 +843,10 @@ async function handleSave() {
       form.value.apiKey = data.apiKey
       apiKeyModified.value = false
     }
+    form.value.embeddingApiKey = data.embeddingApiKey || ''
+    embeddingApiKeyModified.value = false
+    embeddingKeySource.value = (data.embeddingKeySource as 'custom' | 'chat' | 'none') || (data.embeddingApiKey ? 'custom' : 'none')
+    embeddingTestResult.value = null
     embeddingActive.value = data.embeddingActive ?? embeddingActive.value
     form.value.embeddingApiBase = data.embeddingApiBase || ''
     loadError.value = ''
@@ -751,6 +869,7 @@ function buildPayload(): AiSettings {
     embeddingProvider: form.value.embeddingProvider,
     embeddingModel: form.value.embeddingModel,
     embeddingApiBase: form.value.embeddingApiBase || '',
+    embeddingApiKey: embeddingApiKeyModified.value ? (form.value.embeddingApiKey || '').trim() : undefined,
     advisorStyle: form.value.advisorStyle,
     factRerankEnabled: form.value.factRerankEnabled,
   }

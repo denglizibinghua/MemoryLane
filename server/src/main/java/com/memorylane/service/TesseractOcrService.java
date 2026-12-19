@@ -16,6 +16,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.regex.Pattern;
 
 /**
  * Offline OCR fallback using Tesseract via Tess4J.
@@ -29,6 +30,13 @@ import java.nio.file.Paths;
 @Slf4j
 @Service
 public class TesseractOcrService {
+
+    private static final Pattern HAN_SPACE_HAN =
+            Pattern.compile("(?<=\\p{IsHan})[ \\t\\u3000]+(?=\\p{IsHan})");
+    private static final Pattern HAN_SPACE_PUNCT =
+            Pattern.compile("(?<=\\p{IsHan})[ \\t\\u3000]+(?=[，。！？；：、（）【】《》“”‘’.,!?;:])");
+    private static final Pattern PUNCT_SPACE_HAN =
+            Pattern.compile("(?<=[，。！？；：、（）【】《》“”‘’.,!?;:])[ \\t\\u3000]+(?=\\p{IsHan})");
 
     private final String dataPath;
     private final Path resolvedTessdataDir;
@@ -99,11 +107,35 @@ public class TesseractOcrService {
         if (tesseract == null) return null;
         try {
             String text = tesseract.doOCR(image);
-            return (text != null && !text.isBlank()) ? text.strip() : null;
+            String normalized = normalizeOcrText(text);
+            return (normalized != null && !normalized.isBlank()) ? normalized : null;
         } catch (TesseractException e) {
             log.warn("Tesseract OCR failed: {}", e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * chi_sim often inserts spaces between every Han character. Collapse those
+     * gaps (and around Chinese/ASCII punctuation) so preview text is readable
+     * and "说话人：内容" patterns remain usable; keep lines and numeric times intact.
+     */
+    static String normalizeOcrText(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String text = raw.replace("\r\n", "\n").replace('\r', '\n');
+        text = HAN_SPACE_HAN.matcher(text).replaceAll("");
+        text = HAN_SPACE_PUNCT.matcher(text).replaceAll("");
+        text = PUNCT_SPACE_HAN.matcher(text).replaceAll("");
+        StringBuilder sb = new StringBuilder();
+        for (String line : text.split("\n", -1)) {
+            if (sb.length() > 0) {
+                sb.append('\n');
+            }
+            sb.append(line.stripTrailing());
+        }
+        return sb.toString().strip();
     }
 
     /**

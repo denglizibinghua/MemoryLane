@@ -55,6 +55,9 @@ public class AiSettings {
     @Column(name = "embedding_api_base", length = 512)
     private String embeddingApiBase;
 
+    @Column(name = "embedding_api_key", length = 512)
+    private String embeddingApiKey;
+
     @Column(name = "advisor_style", length = 20)
     private String advisorStyle;
 

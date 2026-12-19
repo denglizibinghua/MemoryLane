@@ -67,6 +67,13 @@ public class AiSettingsController {
         return aiSettingsService.testConnection(dto);
     }
 
+    /** Verify the embedding configuration (draft values allowed) without saving. */
+    @PostMapping("/embedding/test")
+    public Map<String, Object> testEmbeddingConnection(
+            @RequestBody(required = false) AiSettingsService.AiSettingsDTO dto) {
+        return aiSettingsService.testEmbeddingConnection(dto);
+    }
+
     /** Report OCR fallback status (Tesseract availability, fallback enabled). */
     @GetMapping("/ocr-status")
     public Map<String, Object> ocrStatus() {

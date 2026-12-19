@@ -15,7 +15,10 @@ M3 基准库名必须以 `_bench` 结尾。请勿把真实聊天记录或生产�
 | `experiments_m2.py` | M2 检索改动实验：hybrid、关键词提取、问题改写、LLM 重排（DeepSeek） |
 | `qa_answer_eval.py` | M2 回答质量评测：把 top-5 记忆交给模型回答，再用独立评审打分 |
 | `bench_vector_index.py` | M3 合成向量基准：1k / 10k / 100k，精确 vs HNSW vs IVFFlat |
-| `results/` | 各轮结果 JSON、截图样本与 OCR 结果 |
+| `real_vector_ann_eval.py` | M3 后续：真实 BGE 嵌入（600 条虚构语料 + 127 问题）上复测 1k/10k/100k ANN |
+| `generate_ocr_samples.py` | 生成 6 张虚构聊天截图（浅色/深色/群聊/QQ/纯文本/噪声模糊）与 `ground_truth.json` |
+| `ocr_fallback_eval.py` | 调用容器内 `/import/screenshot/preview` 量化 Tesseract 回退的文本相似度、解析条数与说话人恢复 |
+| `results/` | 各轮结果 JSON、OCR 样本与截图预览结果 |
 
 ## 环境准备
 
@@ -67,6 +70,13 @@ python eval/qa_answer_eval.py --split holdout --workers 6
 
 # M3 精确搜索 vs HNSW vs IVFFlat（独立 *_bench 库）
 python eval/bench_vector_index.py --scales 1000,10000,100000 --queries 12
+
+# M3 后续：真实嵌入向量上复测（先启动 local_embed_server，本地评测库独立）
+python eval/real_vector_ann_eval.py --embed-base http://127.0.0.1:8099 --scales 1000,10000,100000 --queries 40
+
+# OCR 回退量化：生成虚构截图（只需一次），对无可用视觉 Key 的后端跑预览评测
+python eval/generate_ocr_samples.py
+python eval/ocr_fallback_eval.py --base http://localhost:8080
 ```
 
 ## 数据口径
@@ -75,3 +85,5 @@ python eval/bench_vector_index.py --scales 1000,10000,100000 --queries 12
 - Recall@5：前 5 条覆盖的期望记忆比例（多期望取平均）；MRR：首个期望记忆名次的倒数，找不到记 0。
 - `forbidden` 是人工标注的干扰/过期项；跨联系人与过期命中在评测脚本中按记忆元数据另外自动统计。
 - M2 QA 表：`correct` 对照期望记忆内容；`no_basis` 指回答声称了输入 top-5 记忆无法支持的具体事实，与事实真假分开。
+- 真实向量基准：`real_vector_ann_eval.py` 的池外行由真实向量池重采样并加 σ=0.03 噪声后归一化（模拟近义/近重复记忆），查询为 127 条标注问题中抽样的真实问题嵌入；结果衡量 ANN 与精确 top-10 重合率，不是标注召回率。
+- OCR 回退：`ocr_fallback_eval.py` 的 `char_similarity`/`char_recall` 只比较中日韩文字与字母数字，忽略空格标点；`speakers_*` 来自预览解析结果，离线 Tesseract 不保证能恢复说话人。

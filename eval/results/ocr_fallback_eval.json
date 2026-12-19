@@ -1,0 +1,178 @@
+{
+  "source": "synthetic_fictional_screenshots",
+  "samples": 6,
+  "summary": {
+    "avg_char_similarity": 0.759,
+    "avg_char_recall": 0.696,
+    "avg_parse_ratio": 0.717,
+    "needs_review_count": 6,
+    "has_self_correct": 0,
+    "speaker_recovered_samples": 0,
+    "all_used_tesseract": true
+  },
+  "results": [
+    {
+      "id": "wechat_light_single",
+      "style": "wechat_light_single",
+      "latency_ms": 1970.8,
+      "engine": "tesseract",
+      "line_count": 5,
+      "parsed_count": 4,
+      "expected_messages": 6,
+      "parse_ratio": 0.667,
+      "needs_review": true,
+      "has_self": false,
+      "expected_has_self": true,
+      "speakers_expected": [
+        "苏晚晴"
+      ],
+      "speakers_detected": [],
+      "speaker_hits": [],
+      "speaker_recall": 0.0,
+      "char_similarity": 0.673,
+      "char_recall": 0.543,
+      "warnings": [
+        "AI 识图失败（401 - {\n    \"error\": {\n        \"message\": \"Incorrect API key provided: dummy. You can find your API key at https://platform.openai.com/account/api-keys.\",\n        \"type\": \"invalid_request_error\",\n    …），已切换离线 OCR。说话人、时间和文字可能有误，请校对后再导入。"
+      ],
+      "ocr_text": "苏晚晴\n\n周未一起去吃火锅吗?\n\n我喜欢吃火锅,但是完全不能吃辣,每次都点清\n汤锡。\n\n下周三晚上七点可以吗?"
+    },
+    {
+      "id": "wechat_dark_single",
+      "style": "wechat_dark_single",
+      "latency_ms": 1040.9,
+      "engine": "tesseract",
+      "line_count": 4,
+      "parsed_count": 4,
+      "expected_messages": 5,
+      "parse_ratio": 0.8,
+      "needs_review": true,
+      "has_self": false,
+      "expected_has_self": true,
+      "speakers_expected": [
+        "陆子昂"
+      ],
+      "speakers_detected": [],
+      "speaker_hits": [],
+      "speaker_recall": 0.0,
+      "char_similarity": 0.721,
+      "char_recall": 0.596,
+      "warnings": [
+        "AI 识图失败（401 - {\n    \"error\": {\n        \"message\": \"Incorrect API key provided: dummy. You can find your API key at https://platform.openai.com/account/api-keys.\",\n        \"type\": \"invalid_request_error\",\n    …），已切换离线 OCR。说话人、时间和文字可能有误，请校对后再导入。"
+      ],
+      "ocr_text": "陆子昂\n\n你上次说的那本书我买到了。\n\n我最近在准备换工作,有点忙。\n\n周六下午三点见。"
+    },
+    {
+      "id": "wechat_group",
+      "style": "wechat_group_labels",
+      "latency_ms": 2558.4,
+      "engine": "tesseract",
+      "line_count": 9,
+      "parsed_count": 5,
+      "expected_messages": 6,
+      "parse_ratio": 0.833,
+      "needs_review": true,
+      "has_self": false,
+      "expected_has_self": true,
+      "speakers_expected": [
+        "沈听澜",
+        "苏晚晴",
+        "顾南乔"
+      ],
+      "speakers_detected": [
+        "周六早上八点在地铁站集合。",
+        "周未爬山群 (4)",
+        "天气预报说下午有雨,记得带伞。",
+        "路线不难,慢慢走就行。"
+      ],
+      "speaker_hits": [],
+      "speaker_recall": 0.0,
+      "char_similarity": 0.789,
+      "char_recall": 0.74,
+      "warnings": [
+        "AI 识图失败（401 - {\n    \"error\": {\n        \"message\": \"Incorrect API key provided: dummy. You can find your API key at https://platform.openai.com/account/api-keys.\",\n        \"type\": \"invalid_request_error\",\n    …），已切换离线 OCR。说话人、时间和文字可能有误，请校对后再导入。",
+        "部分行未识别为标准消息（识别 5 条 / 9 行），请校对后再导入。"
+      ],
+      "ocr_text": "周未爬山群 (4)\n\n苏晚智\n周六早上八点在地铁站集合。\n\n沈听澜\n\n天气预报说下午有雨,记得带伞。\n\n苏晚智\n路线不难,慢慢走就行。\n\n顾南乔\n\n好呀,我知道一家清汤锯很好吃。"
+    },
+    {
+      "id": "qq_light_single",
+      "style": "qq_light_single",
+      "latency_ms": 1260.6,
+      "engine": "tesseract",
+      "line_count": 5,
+      "parsed_count": 1,
+      "expected_messages": 5,
+      "parse_ratio": 0.2,
+      "needs_review": true,
+      "has_self": false,
+      "expected_has_self": true,
+      "speakers_expected": [
+        "沈听澜"
+      ],
+      "speakers_detected": [
+        "2026-12-19"
+      ],
+      "speaker_hits": [],
+      "speaker_recall": 0.0,
+      "char_similarity": 0.63,
+      "char_recall": 0.657,
+      "warnings": [
+        "AI 识图失败（401 - {\n    \"error\": {\n        \"message\": \"Incorrect API key provided: dummy. You can find your API key at https://platform.openai.com/account/api-keys.\",\n        \"type\": \"invalid_request_error\",\n    …），已切换离线 OCR。说话人、时间和文字可能有误，请校对后再导入。",
+        "部分行未识别为标准消息（识别 1 条 / 5 行），请校对后再导入。"
+      ],
+      "ocr_text": "沈听澜\n2026-12-19 15:20\n\n明天下午三点有空吗?\n\n想约你去看摄影展。\n\n美术馆门口见。"
+    },
+    {
+      "id": "sms_plain",
+      "style": "plain_timestamped_export",
+      "latency_ms": 2493.8,
+      "engine": "tesseract",
+      "line_count": 6,
+      "parsed_count": 6,
+      "expected_messages": 6,
+      "parse_ratio": 1.0,
+      "needs_review": true,
+      "has_self": false,
+      "expected_has_self": true,
+      "speakers_expected": [
+        "顾南乔"
+      ],
+      "speakers_detected": [
+        "2026-12-19 09"
+      ],
+      "speaker_hits": [],
+      "speaker_recall": 0.0,
+      "char_similarity": 0.992,
+      "char_recall": 0.992,
+      "warnings": [
+        "AI 识图失败（401 - {\n    \"error\": {\n        \"message\": \"Incorrect API key provided: dummy. You can find your API key at https://platform.openai.com/account/api-keys.\",\n        \"type\": \"invalid_request_error\",\n    …），已切换离线 OCR。说话人、时间和文字可能有误，请校对后再导入。"
+      ],
+      "ocr_text": "2026-12-19 09:12] 顾南乔:明天下午三点有空吗?\n2026-12-19 09:15] 我:有空的,怎么了?\n\n2026-12-19 09:16] 顾南乔:想约你去看摄影展\n\n2026-12-19 09:18] 我:好,在哨里碰面?\n\n2026-12-19 09:20] 顾南乔:美术馆门口见。\n\n2026-12-19 09:21] 我:没问题,到时候见。"
+    },
+    {
+      "id": "wechat_noisy_blur",
+      "style": "noisy_blurred",
+      "latency_ms": 5911.0,
+      "engine": "tesseract",
+      "line_count": 4,
+      "parsed_count": 4,
+      "expected_messages": 5,
+      "parse_ratio": 0.8,
+      "needs_review": true,
+      "has_self": false,
+      "expected_has_self": true,
+      "speakers_expected": [
+        "夏柚"
+      ],
+      "speakers_detected": [],
+      "speaker_hits": [],
+      "speaker_recall": 0.0,
+      "char_similarity": 0.75,
+      "char_recall": 0.649,
+      "warnings": [
+        "AI 识图失败（401 - {\n    \"error\": {\n        \"message\": \"Incorrect API key provided: dummy. You can find your API key at https://platform.openai.com/account/api-keys.\",\n        \"type\": \"invalid_request_error\",\n    …），已切换离线 OCR。说话人、时间和文字可能有误，请校对后再导入。"
+      ],
+      "ocr_text": "夏柚\n\n周未一起去看电影吗?\n\n新上映的那部喜剧片。\n\n那我买七点的票。"
+    }
+  ]
+}

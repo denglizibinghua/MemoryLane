@@ -1,0 +1,220 @@
+[
+  {
+    "id": "wechat_light_single",
+    "file": "wechat_light_single.png",
+    "style": "wechat_light_single",
+    "title": "苏晚晴",
+    "message_count": 6,
+    "speakers": [
+      "我",
+      "苏晚晴"
+    ],
+    "messages": [
+      {
+        "speaker": "苏晚晴",
+        "text": "周末一起去吃火锅吗？"
+      },
+      {
+        "speaker": "我",
+        "text": "好呀，你想吃什么锅底？"
+      },
+      {
+        "speaker": "苏晚晴",
+        "text": "我喜欢吃火锅，但是完全不能吃辣，每次都点清汤锅。"
+      },
+      {
+        "speaker": "我",
+        "text": "那我们去试试新开的那家店吧。"
+      },
+      {
+        "speaker": "苏晚晴",
+        "text": "下周三晚上七点可以吗？"
+      },
+      {
+        "speaker": "我",
+        "text": "可以，我提前订位置。"
+      }
+    ],
+    "full_text": "周末一起去吃火锅吗？\n好呀，你想吃什么锅底？\n我喜欢吃火锅，但是完全不能吃辣，每次都点清汤锅。\n那我们去试试新开的那家店吧。\n下周三晚上七点可以吗？\n可以，我提前订位置。"
+  },
+  {
+    "id": "wechat_dark_single",
+    "file": "wechat_dark_single.png",
+    "style": "wechat_dark_single",
+    "title": "陆子昂",
+    "message_count": 5,
+    "speakers": [
+      "我",
+      "陆子昂"
+    ],
+    "messages": [
+      {
+        "speaker": "陆子昂",
+        "text": "你上次说的那本书我买到了。"
+      },
+      {
+        "speaker": "我",
+        "text": "太好了，看完借我看看。"
+      },
+      {
+        "speaker": "陆子昂",
+        "text": "我最近在准备换工作，有点忙。"
+      },
+      {
+        "speaker": "我",
+        "text": "加油，周末出来喝杯咖啡聊聊？"
+      },
+      {
+        "speaker": "陆子昂",
+        "text": "周六下午三点见。"
+      }
+    ],
+    "full_text": "你上次说的那本书我买到了。\n太好了，看完借我看看。\n我最近在准备换工作，有点忙。\n加油，周末出来喝杯咖啡聊聊？\n周六下午三点见。"
+  },
+  {
+    "id": "wechat_group",
+    "file": "wechat_group.png",
+    "style": "wechat_group_labels",
+    "title": "周末爬山群(4)",
+    "message_count": 6,
+    "speakers": [
+      "我",
+      "沈听澜",
+      "苏晚晴",
+      "顾南乔"
+    ],
+    "messages": [
+      {
+        "speaker": "苏晚晴",
+        "text": "周六早上八点在地铁站集合。"
+      },
+      {
+        "speaker": "我",
+        "text": "收到，我带水和零食。"
+      },
+      {
+        "speaker": "沈听澜",
+        "text": "天气预报说下午有雨，记得带伞。"
+      },
+      {
+        "speaker": "苏晚晴",
+        "text": "路线不难，慢慢走就行。"
+      },
+      {
+        "speaker": "我",
+        "text": "下山后一起去吃火锅吗？"
+      },
+      {
+        "speaker": "顾南乔",
+        "text": "好呀，我知道一家清汤锅很好吃。"
+      }
+    ],
+    "full_text": "苏晚晴：周六早上八点在地铁站集合。\n收到，我带水和零食。\n沈听澜：天气预报说下午有雨，记得带伞。\n苏晚晴：路线不难，慢慢走就行。\n下山后一起去吃火锅吗？\n顾南乔：好呀，我知道一家清汤锅很好吃。"
+  },
+  {
+    "id": "qq_light_single",
+    "file": "qq_light_single.png",
+    "style": "qq_light_single",
+    "title": "沈听澜",
+    "message_count": 5,
+    "speakers": [
+      "我",
+      "沈听澜"
+    ],
+    "messages": [
+      {
+        "speaker": "沈听澜",
+        "text": "明天下午三点有空吗？"
+      },
+      {
+        "speaker": "我",
+        "text": "有空的，怎么了？"
+      },
+      {
+        "speaker": "沈听澜",
+        "text": "想约你去看摄影展。"
+      },
+      {
+        "speaker": "我",
+        "text": "好，在哪里碰面？"
+      },
+      {
+        "speaker": "沈听澜",
+        "text": "美术馆门口见。"
+      }
+    ],
+    "full_text": "明天下午三点有空吗？\n有空的，怎么了？\n想约你去看摄影展。\n好，在哪里碰面？\n美术馆门口见。"
+  },
+  {
+    "id": "sms_plain",
+    "file": "sms_plain.png",
+    "style": "plain_timestamped_export",
+    "title": "顾南乔",
+    "message_count": 6,
+    "speakers": [
+      "我",
+      "顾南乔"
+    ],
+    "messages": [
+      {
+        "speaker": "顾南乔",
+        "text": "明天下午三点有空吗？"
+      },
+      {
+        "speaker": "我",
+        "text": "有空的，怎么了？"
+      },
+      {
+        "speaker": "顾南乔",
+        "text": "想约你去看摄影展。"
+      },
+      {
+        "speaker": "我",
+        "text": "好，在哪里碰面？"
+      },
+      {
+        "speaker": "顾南乔",
+        "text": "美术馆门口见。"
+      },
+      {
+        "speaker": "我",
+        "text": "没问题，到时候见。"
+      }
+    ],
+    "full_text": "[2026-12-19 09:12] 顾南乔：明天下午三点有空吗？\n[2026-12-19 09:15] 我：有空的，怎么了？\n[2026-12-19 09:16] 顾南乔：想约你去看摄影展。\n[2026-12-19 09:18] 我：好，在哪里碰面？\n[2026-12-19 09:20] 顾南乔：美术馆门口见。\n[2026-12-19 09:21] 我：没问题，到时候见。"
+  },
+  {
+    "id": "wechat_noisy_blur",
+    "file": "wechat_noisy_blur.png",
+    "style": "noisy_blurred",
+    "title": "夏柚",
+    "message_count": 5,
+    "speakers": [
+      "夏柚",
+      "我"
+    ],
+    "messages": [
+      {
+        "speaker": "夏柚",
+        "text": "周末一起去看电影吗？"
+      },
+      {
+        "speaker": "我",
+        "text": "什么电影？"
+      },
+      {
+        "speaker": "夏柚",
+        "text": "新上映的那部喜剧片。"
+      },
+      {
+        "speaker": "我",
+        "text": "好呀，周六晚上可以。"
+      },
+      {
+        "speaker": "夏柚",
+        "text": "那我买七点的票。"
+      }
+    ],
+    "full_text": "周末一起去看电影吗？\n什么电影？\n新上映的那部喜剧片。\n好呀，周六晚上可以。\n那我买七点的票。"
+  }
+]

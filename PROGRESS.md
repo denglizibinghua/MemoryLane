@@ -1,5 +1,59 @@
 # 忆路项目进度
 
+## 2026-12-19 · v1.0.0 后续补强（独立嵌入 API Key、真实向量基准、OCR 多样本）
+
+**下次继续**：本轮计划项已全部完成并验证；可选后续只剩规模化部署评估（数据量达到数万时按需加 IVFFlat 并做带 `embedding_model/embedding_dim/contact_id` 过滤的召回测试）、更细的需求分类模型（当前规则零 token、够用），以及非本地部署时的鉴权/CSRF。没有强制未完成项。
+
+### 独立 Embedding API Key 与草稿试连（V16）
+
+- 新增 `V16__embedding_api_key.sql`：`ai_settings.embedding_api_key VARCHAR(512)`（可空，旧数据无需回填）。
+- `DynamicEmbeddingModelFactory.resolveApiKey`：专用嵌入 Key 非空时优先使用（trim），否则回退 `ai_settings.api_key`；兼容旧的共用 Key 配置。`.env.example` 同步说明可在设置页单独填写（语义搜索仍在设置页开启）。
+- 设置更新语义（`AiSettingsService.updateSettings` 与 `/settings/embedding/test` 共用）：`embeddingApiKey=null` 保持原值，空字符串清除并回退聊天 Key，脱敏/掩码值（`***` 或带 `...` 的短串）忽略，绝不把脱敏串写回。响应新增 `embeddingApiKey`（脱敏）与 `embeddingKeySource`（`custom/chat/none`）。
+- 新增 `POST /api/v1/settings/embedding/test`：读取已保存配置 + 请求草稿覆盖（provider/model/base/key，含聊天草稿 Key 作为回退），临时构建 EmbeddingModel 调一次 `embed("连接测试")`，返回 `{success,message,dimension,modelKey,latencyMs}`；任何情况下不保存设置。前端语义搜索区新增 Embedding API Key 密码框（占位/脱敏提示、聚焦自动全选脱敏串）、「改用聊天模型 API Key」按钮与「测试嵌入连接」状态条。
+- 实测（本地 `memorylane_eval` 从 V15 自动迁移 V16）：
+  - 本地 BGE 服务 `bge-small-zh-v1.5`：草稿测试成功返回 512 维 / 180ms；保存专用 Key 后脱敏 `sk-em...4321`、`source=custom`，聊天 Key 仍为 `sk-e7...cc64` 不受影响；回传脱敏值仍保持 custom；清空后 `source=chat` 且无脱敏值。
+  - 独立 8098 鉴权 Mock（只接受 `Bearer embed-secret-123456`，返回 8 维）：草稿专用 Key 成功（8 维）；草稿 Key 为空回退聊天 Key → 401 失败；错误 Key → 401；把专用 Key + base 保存后不带 body 测试 → 8 维成功；清空专用 Key 后再次测试 → 401。证明实际请求头按专用 Key 发送与回退。
+  - 浏览器（Vite `http://localhost:3000/settings`）：无专用 Key 时提示“当前沿用聊天模型 API Key”；点测试按钮显示“连接成功，返回 512 维向量（23ms）”；输入 `ui-embed-key-abcdef123456` 保存后显示脱敏 `ui-em...3456` 与「改用聊天模型 API Key」；点击后提示保存将清除，保存后恢复“当前沿用聊天模型 API Key”。
+  - 语义检索回归：本地评测库 `modelKey=openai:bge-small-zh-v1.5`，覆盖率 60/60，混合搜索仍返回 `matchedBy=fulltext+semantic`。
+
+### 真实 BGE 向量上的 ANN 复测（M3 后续）
+
+- 新增 `eval/real_vector_ann_eval.py`，并让 `eval/bench_vector_index.py` 的 `bench_scale` 接受真实向量池/问题嵌入（原合成路径不变，另跑 1k 冒烟确认）。语料：63 条数据集记忆 + 模板扩展至 600 条唯一虚构短句，用本地 BGE-small-zh-v1.5 嵌入（512 维）；查询：127 条标注问题中每个规模抽样 40 条真实问题嵌入。规模超过 600 时其余行从真实向量池重采样并加 σ=0.03 高斯噪声、归一化（模拟近义/近重复记忆，不同于首轮各向同性随机向量的悲观最坏情况）。
+- 结果（`eval/results/m3_real_vector_ann.json`，P95 毫秒；重合率=与精确 top10 的集合重合）：
+
+| 规模 | 精确全局 / 小联系人 / 大联系人 P95 | HNSW 构建 / 大小 | HNSW ef100 全局重合（P95） | IVFFlat lists / 构建 | IVF probes10 重合（P95） | IVF probes30 重合（P95） |
+|---|---|---|---|---|---|---|
+| 1k | 3.01 / 0.50 / 1.53 ms | 0.2s / 2.68MB | 1.000（3.11ms） | 32 / 0.0s | 0.927（0.48ms） | 1.000（2.72ms） |
+| 10k | 27.5 / 1.51 / 15.08 ms | 2.4s / 26MB | 1.000（1.07ms） | 100 / 0.7s | 0.957（1.05ms） | 0.993（2.31ms） |
+| 100k | 354.8 / 14.3 / 331.9 ms | 11.9s / 260MB | 0.352（5.84ms） | 316 / 6.1s | 0.955（8.04ms） | 0.995（19.53ms） |
+
+- 要点：真实嵌入空间更聚簇，10k 内精确已很快（≤28ms），HNSW/IVFFlat 均能召回；但 100k 时 HNSW 在近邻簇上召回明显下降（ef40 0.227、ef100 0.352、ef200 0.467、ef400 0.535，ef400 小联系人还出现过滤后返回不足 7.7/10），而 IVFFlat(lists≈√N) probes30 全局/大联系人重合 0.995/0.997、P95 约 20ms。**结论不变：当前个人规模不新增默认索引迁移，保留精确 `<=>` 搜索；数据量到数万以上时，部署侧优先评估 IVFFlat 并用实际过滤条件做 EXPLAIN/召回测试**（`DROP INDEX` 可回退；不能直接照搬现有基准，因为真实查询还带 `embedding_model/embedding_dim/contact_id` 过滤）。
+
+### 离线 OCR 多合成样本量化与空格归一化
+
+- 新增 `eval/generate_ocr_samples.py` 生成 6 张虚构截图到 `eval/results/ocr_samples/`（浅色微信单人、深色单人、群聊带发送者名、QQ 浅色、纯文本带时间戳导出、加噪+轻度模糊）及 `ground_truth.json`；新增 `eval/ocr_fallback_eval.py` 通过容器内 `/api/v1/import/screenshot/preview`（`LLM_API_KEY=dummy` 强制视觉失败）跑 Tesseract 回退并保存 `eval/results/ocr_fallback_eval.json`。
+- 修复体验问题：chi_sim 输出会在每个汉字及标点间插空格，新增 `TesseractOcrService.normalizeOcrText` 折叠汉字/中英文标点间空格（保留数字时间与行结构），并补单测。纯文本导出样本解析条数由 5/6 提升到 6/6。
+- 结果（6/6 均 `engine=tesseract`、`needsReview=true`；平均字符相似度 0.759、字符召回 0.696、解析条数比 0.717、说话人恢复 0/6、`hasSelf` 正确 0/6）：
+
+| 样本 | 解析条数/期望 | 字符相似度 | 字符召回 | 说话人恢复 | 耗时 |
+|---|---|---|---|---|---|
+| 微信浅色单人 | 4/6 | 0.673 | 0.543 | 0/1 | 1971ms |
+| 微信深色单人 | 4/5 | 0.721 | 0.596 | 0/1 | 1041ms |
+| 微信群聊（带名字） | 5/6 | 0.789 | 0.740 | 0/3 | 2558ms |
+| QQ 浅色单人 | 1/5 | 0.630 | 0.657 | 0/1 | 1261ms |
+| 纯文本时间戳导出 | 6/6 | 0.992 | 0.992 | 0/1 | 2494ms |
+| 加噪+模糊 | 4/5 | 0.750 | 0.649 | 0/1 | 5911ms |
+
+- 失败样例：彩色气泡里的短句会被漏检或合并（QQ 只解析 1/5）；形近字错误如 清汤锅→清汤锡/清汤锯、周末→周未、哪里→哨里；纯文本样本 OCR 丢了行首 `[` 且时间戳前缀被解析成说话人（`2026-12-19 09`），因此 `hasSelf=false`；气泡截图无逐条 sender 文本，离线引擎无法判断左右气泡归属。预览警告与校对流程仍是必需的安全网，本轮未尝试用规则猜测说话人。
+
+### 本轮验证与环境
+
+- 单测：`cd server; mvn -o test` → **40 个测试全部通过**（新增 `DynamicEmbeddingModelFactoryTest` 2、`AiSettingsServiceTest` 4、`TesseractOcrServiceTest` +1；原有 33 个）。
+- 前端：`cd web; npm run build` → 通过（仅既有 chunk 大小警告；最终包括嵌入 Key UI 与聚焦全选）。
+- 本地评测：`python eval/real_vector_ann_eval.py`（1k/10k/100k）+ `python eval/bench_vector_index.py` 合成 1k 冒烟；`python eval/generate_ocr_samples.py` + `python eval/ocr_fallback_eval.py --base http://localhost:18080`（Docker 最终后端镜像、6 样本）。
+- Docker 最终镜像：`docker compose up -d --build` 构建 backend / frontend；因本机 PostgreSQL 服务占用 5432，测试用临时 Compose overlay `!override` 映射 15432/18080/13000（临时文件已删），复用数据卷 `memorylane_pgdata`：Flyway 自动应用 V16、原 4 联系人/11 条有效记忆保留、`/api/v1/settings/ocr-status` 返回 `tesseractAvailable=true`、`/api/v1/settings/ai` 新字段正常、经 nginx 代理访问 API 正常；同代码镜像内 `POST /settings/embedding/test` 草稿请求 `http://host.docker.internal:8099` 返回 512 维成功。验证后容器已 `down`（Docker Desktop 保持运行），本地后端/Vite/嵌入服务均已停，临时 Compose 文件已删除。
+- 未验证/限制：没有修改生产/演示库 `memorylane` 的数据；V16 在其 Docker 卷上已应用但未写入专用嵌入 Key；“数万以上加 IVFFlat”的方案未形成迁移（仅基准结论）；OCR 仍只有合成样本，无真实截图/更多字体与机型覆盖。
+
 ## 2026-12-19 · v1.0.0 第四轮改造（资料查询工具、提醒提案确认、发布整理）
 
 **下次继续**：
