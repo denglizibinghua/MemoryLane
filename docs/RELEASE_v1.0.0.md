@@ -4,7 +4,7 @@
 
 ## 验证环境
 
-- 代码基线：`v0.8.0` 系列 + v1.0.0（`fddb7b1`）及后续 V16 补强 + M5 记忆纠错（未提交），新增 Flyway `V13`–`V17`。
+- 代码基线：`v0.8.0` 系列 + v1.0.0（`fddb7b1`）及后续 V16 补强 + M5 记忆纠错（07b6c5e），新增 Flyway `V13`–`V17`。
 - 后端：Java 17、Spring Boot 3.4.4、Spring AI 1.0.0-M6；前端：Vue 3.5 + Vite 6。
 - 数据库：PostgreSQL 16 + pgvector 0.8.6；本地与 Docker（`pgvector/pgvector:pg16`）均验证。
 - 评测模型：`deepseek-flash`（temperature 0）；本地嵌入 `Xenova/bge-small-zh-v1.5` ONNX（512 维）。

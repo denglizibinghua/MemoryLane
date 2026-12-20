@@ -12,6 +12,7 @@
 - AI：OpenAI / DeepSeek / Ollama / Anthropic / DashScope / ZhiPu / Moonshot，配置存 DB 热切换
 - 部署：Docker Compose 三段（db / backend 8080 / frontend 宿主 3000→容器 80），镜像内自动下载 Tesseract chi_sim
 ## 当前状态
+- v1.0.0 发布基线包含 V13–V17 和 M5（07b6c5e）。下列各轮的提交状态为当时记录，发布核对见 docs/RELEASE_v1.0.0.md。
 - v0.8.0 已发布（git tag `v0.8.0`，master 最新 `2a160c3`）：导入管线、记忆提取、全文检索、联系人合并、OCR 降级、军师 2.0、约定提醒、人设、关系动态、Docker 一键部署均就绪
 - 2026-12-19 v1.0.0 第一轮改造（工作区未提交，迁移到 V13）：全文检索改为中文 bigram OR；向量记录模型/维度并隔离空间、回填接口分页幂等、状态与超时/失败可观测；混合检索进 `AdvisorService` 并去掉二次排序，新增引用/原文面板；合并逻辑区分计划/强替换/待确认并可撤销（历史版本 UI）；提取任务 `extraction_tasks` 持久化失败状态/次数/重试；截图 OCR 路径与语言包探测修复、预览警告；`eval/` 下 127 题评测与 M2/M3 实验脚本、实测见 `PROGRESS.md`
 - 2026-12-19 v1.0.0 第二轮改造（未提交，迁移到 V14）：军师需求路由 `auto/chat/fact/reply`（`AdvisorIntentClassifier`），闲聊取 5 条、查事实 15 条候选、生成回复 10 条；`ai_settings.fact_rerank_enabled` 开启时仅对查事实调用 `MemoryRerankService`（超时/失败回退混合顺序，返回 `[]` 视为无相关记忆）；前端需求分段按钮、参考依据需求/重排标记、设置页「军师检索」开关；自动检测的提醒改为 `pending`，需用户在提醒页确认后才触发

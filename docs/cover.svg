@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 304" width="1120" height="304" role="img" aria-labelledby="title">
+  <title id="title">忆路 MemoryLane · 从聊天记录到可追溯的长期记忆</title>
+  <defs>
+    <pattern id="paper" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#8e8267" opacity=".22"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1120" height="304" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1120" height="304" fill="#f6f1e6"/>
+    <rect width="1120" height="304" fill="url(#paper)"/>
+    <circle cx="936" cy="122" r="78" fill="#c64e30"/>
+    <g fill="none" stroke="#254a64" stroke-width="1.6">
+      <path opacity="1.00" d="M494 330 C630 50 748 332 864 166 S1080 140 1160 28"/>
+      <path opacity="0.97" d="M501 330 C630 60 748 335 864 172 S1080 149 1160 36"/>
+      <path opacity="0.94" d="M508 330 C630 70 748 338 864 178 S1080 158 1160 44"/>
+      <path opacity="0.91" d="M515 330 C630 80 748 341 864 184 S1080 167 1160 52"/>
+      <path opacity="0.88" d="M522 330 C630 90 748 344 864 190 S1080 176 1160 60"/>
+      <path opacity="0.84" d="M529 330 C630 100 748 347 864 196 S1080 185 1160 68"/>
+      <path opacity="0.81" d="M536 330 C630 110 748 350 864 202 S1080 194 1160 76"/>
+      <path opacity="0.78" d="M543 330 C630 120 748 353 864 208 S1080 203 1160 84"/>
+      <path opacity="0.75" d="M550 330 C630 130 748 356 864 214 S1080 212 1160 92"/>
+      <path opacity="0.72" d="M557 330 C630 140 748 359 864 220 S1080 221 1160 100"/>
+      <path opacity="0.69" d="M564 330 C630 150 748 362 864 226 S1080 230 1160 108"/>
+      <path opacity="0.66" d="M571 330 C630 160 748 365 864 232 S1080 239 1160 116"/>
+      <path opacity="0.63" d="M578 330 C630 170 748 368 864 238 S1080 248 1160 124"/>
+      <path opacity="0.60" d="M585 330 C630 180 748 371 864 244 S1080 257 1160 132"/>
+      <path opacity="0.57" d="M592 330 C630 190 748 374 864 250 S1080 266 1160 140"/>
+      <path opacity="0.54" d="M599 330 C630 200 748 377 864 256 S1080 275 1160 148"/>
+      <path opacity="0.50" d="M606 330 C630 210 748 380 864 262 S1080 284 1160 156"/>
+      <path opacity="0.47" d="M613 330 C630 220 748 383 864 268 S1080 293 1160 164"/>
+      <path opacity="0.44" d="M620 330 C630 230 748 386 864 274 S1080 302 1160 172"/>
+      <path opacity="0.41" d="M627 330 C630 240 748 389 864 280 S1080 311 1160 180"/>
+      <path opacity="0.38" d="M634 330 C630 250 748 392 864 286 S1080 320 1160 188"/>
+      <path opacity="0.35" d="M641 330 C630 260 748 395 864 292 S1080 329 1160 196"/>
+    </g>
+    <path d="M555 206 Q675 90 786 145 T998 96" fill="none" stroke="#232c2a" stroke-width="2" stroke-dasharray="4 7"/>
+    <g stroke="#f6f1e6" stroke-width="4" fill="#253e50">
+      <circle cx="555" cy="206" r="8"/><circle cx="786" cy="145" r="8"/><circle cx="998" cy="96" r="10"/>
+    </g>
+    <g font-family="Arial, sans-serif" fill="#243b49">
+      <text x="58" y="66" font-size="17" letter-spacing="4">PERSONAL MEMORY   /   1.0</text>
+      <text x="52" y="168" font-family="Georgia,serif" font-size="86" letter-spacing="-4">MemoryLane</text>
+      <text x="58" y="238" font-size="28" font-weight="bold" fill="#af4027">忆路</text>
+      <text x="138" y="238" font-size="25">让每条记忆都有迹可循</text>
+    </g>
+  </g>
+</svg>
