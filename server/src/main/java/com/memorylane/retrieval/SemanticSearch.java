@@ -28,7 +28,7 @@ import java.util.concurrent.TimeoutException;
 public class SemanticSearch {
 
     public enum WriteStatus {
-        WRITTEN, SKIPPED_EMPTY, FAILED_DISABLED, FAILED_EMBED, FAILED_UPDATE
+        WRITTEN, SKIPPED_EMPTY, SKIPPED_STALE, FAILED_DISABLED, FAILED_EMBED, FAILED_UPDATE
     }
 
     public record WriteResult(WriteStatus status, String message, String modelKey, Integer dimension) {
@@ -177,11 +177,14 @@ public class SemanticSearch {
         if (modelKey == null || modelKey.isBlank()) {
             return new WriteResult(WriteStatus.FAILED_EMBED, "Embedding 模型标识缺失", null, null);
         }
-        String content = memory.getContent();
-        if (content == null || content.isBlank()) {
+        // Snapshot the exact vector input before the slow model call. The write-back
+        // must match this content snapshot and an active row, otherwise a slower edit
+        // (or reindex) could overwrite a newer edit's vector.
+        String contentSnapshot = memory.getContent();
+        if (contentSnapshot == null || contentSnapshot.isBlank()) {
             return new WriteResult(WriteStatus.SKIPPED_EMPTY, "记忆内容为空", currentModelKey(), null);
         }
-        EmbedAttempt attempt = attemptEmbed(content);
+        EmbedAttempt attempt = attemptEmbed(contentSnapshot);
         if (attempt.vector() == null) {
             return new WriteResult(WriteStatus.FAILED_EMBED, attempt.error(), currentModelKey(), null);
         }
@@ -195,12 +198,18 @@ public class SemanticSearch {
         dimensionModelKey = modelKey;
         try {
             int updated = jdbc.update(
-                    "UPDATE memories SET embedding = ?::vector, embedding_model = ?, embedding_dim = ? WHERE id = ?",
-                    literal, modelKey, dim, memory.getId());
+                    """
+                    UPDATE memories
+                    SET embedding = ?::vector, embedding_model = ?, embedding_dim = ?
+                    WHERE id = ? AND content = ? AND valid_until IS NULL
+                    """,
+                    literal, modelKey, dim, memory.getId(), contentSnapshot);
             if (updated == 1) {
                 return new WriteResult(WriteStatus.WRITTEN, null, modelKey, dim);
             }
-            return new WriteResult(WriteStatus.FAILED_UPDATE, "记忆记录不存在（UPDATE 0 行）", modelKey, dim);
+            String staleMessage = "记忆内容已变化或记录已失效，放弃过期向量";
+            log.info("Embedding write skipped for memory {}: {}", memory.getId(), staleMessage);
+            return new WriteResult(WriteStatus.SKIPPED_STALE, staleMessage, modelKey, dim);
         } catch (Exception e) {
             String msg = abbreviate(rootMessage(e), 200);
             log.warn("Embedding write failed for memory {}: {}", memory.getId(), msg);

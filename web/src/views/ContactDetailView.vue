@@ -95,10 +95,16 @@
             记忆
             <span class="section-count tabular">{{ memoryCount }}</span>
           </h2>
-          <RouterLink to="/memories" class="quiet-link">
-            查看全部记忆
-            <el-icon :size="11"><ArrowRight /></el-icon>
-          </RouterLink>
+          <div class="section-head-actions">
+            <el-button size="small" plain @click="openCreateMemory">
+              <el-icon><Plus /></el-icon>
+              新增记忆
+            </el-button>
+            <RouterLink to="/memories" class="quiet-link">
+              查看全部记忆
+              <el-icon :size="11"><ArrowRight /></el-icon>
+            </RouterLink>
+          </div>
         </header>
 
         <div v-if="memoryLoading" class="memory-skeletons" aria-label="正在加载记忆">
@@ -123,7 +129,13 @@
         <ol v-else class="memory-lane">
           <li v-for="m in memories" :key="m.id" class="lane-item">
             <span class="lane-node" :style="{ background: categoryMeta(m.category).color }"></span>
-            <MemoryItem :item="m" :show-contact="false" />
+            <MemoryItem
+              :item="m"
+              :show-contact="false"
+              manageable
+              @edit="openEditMemory(m)"
+              @delete="handleDeleteMemory(m)"
+            />
           </li>
         </ol>
       </section>
@@ -135,7 +147,7 @@
             历史版本
             <span class="section-count tabular">{{ history.length }}</span>
           </h2>
-          <span class="history-note">被新信息替代或已过期的记忆仍保留在这里</span>
+          <span class="history-note">被新信息替代、已过期或手动删除的记忆仍保留在这里</span>
         </header>
         <ul class="history-list">
           <li v-for="h in history" :key="h.id" class="history-item">
@@ -148,11 +160,20 @@
               </span>
             </div>
             <el-button size="small" :loading="restoringId === h.id" @click="restoreHistory(h)">
-              撤销合并
+              {{ h.supersededBy ? '撤销合并' : '恢复' }}
             </el-button>
           </li>
         </ul>
       </section>
+
+      <MemoryFormDialog
+        v-model="memoryDialogOpen"
+        :mode="editingMemory ? 'edit' : 'create'"
+        :contact-id="contact.id"
+        :contact-name="contact.name"
+        :memory="editingMemory"
+        @saved="onMemorySaved"
+      />
     </template>
   </div>
 </template>
@@ -160,9 +181,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowRight, ChatLineRound, MoreFilled, WarningFilled } from '@element-plus/icons-vue'
+import { ArrowRight, ChatLineRound, MoreFilled, Plus, WarningFilled } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import api from '@/api'
+import { deleteMemory, type MemoryMutationResult } from '@/api/memories'
 import { useMemoryStore } from '@/stores/memories'
 import type { Memory } from '@/stores/memories'
 import { useContactStore } from '@/stores/contacts'
@@ -172,6 +194,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import MonogramAvatar from '@/components/MonogramAvatar.vue'
 import MemoryItem from '@/components/MemoryItem.vue'
+import MemoryFormDialog from '@/components/MemoryFormDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -188,6 +211,9 @@ const memoryError = ref('')
 const deleting = ref(false)
 const history = ref<Memory[]>([])
 const restoringId = ref<number | null>(null)
+const memoryDialogOpen = ref(false)
+const editingMemory = ref<Memory | null>(null)
+const deletingMemoryId = ref<number | null>(null)
 
 const memoryCount = computed(() => memories.value.length)
 
@@ -286,10 +312,13 @@ async function loadHistory(id: number) {
 
 async function restoreHistory(item: Memory) {
   if (!contact.value) return
+  const isMergeUndo = !!item.supersededBy
   try {
     await ElMessageBox.confirm(
-      `撤销合并会恢复这条记忆${item.supersededBy ? `，并使替代它的记忆 #${item.supersededBy} 失效` : ''}。继续？`,
-      '撤销合并',
+      isMergeUndo
+        ? `撤销合并会恢复这条记忆，并使替代它的记忆 #${item.supersededBy} 失效。继续？`
+        : '恢复后这条记忆会重新出现在有效记忆中。继续？',
+      isMergeUndo ? '撤销合并' : '恢复记忆',
       { confirmButtonText: '恢复', cancelButtonText: '取消', type: 'warning' }
     )
   } catch {
@@ -305,6 +334,53 @@ async function restoreHistory(item: Memory) {
     ElMessage.error(e?.response?.data?.message || e?.message || '撤销失败')
   } finally {
     restoringId.value = null
+  }
+}
+
+function openCreateMemory() {
+  editingMemory.value = null
+  memoryDialogOpen.value = true
+}
+
+function openEditMemory(item: Memory) {
+  editingMemory.value = item
+  memoryDialogOpen.value = true
+}
+
+async function onMemorySaved(result: MemoryMutationResult) {
+  if (!contact.value) return
+  const wasEdit = !!editingMemory.value
+  editingMemory.value = null
+  if (result.embeddingStatus === 'SKIPPED_STALE') {
+    ElMessage.warning('保存期间这条记忆又被更新，已保留较新内容，过期向量未写回')
+  } else if (result.embeddingError) {
+    ElMessage.warning(`记忆已保存，但向量更新失败：${result.embeddingError}（可稍后在设置页回填）`)
+  } else {
+    ElMessage.success(wasEdit ? '记忆已更新' : '记忆已添加')
+  }
+  await loadMemories(contact.value.id)
+}
+
+async function handleDeleteMemory(item: Memory) {
+  if (!contact.value || deletingMemoryId.value) return
+  try {
+    await ElMessageBox.confirm(
+      `确定删除这条记忆？删除后会移入下方「历史版本」，可随时恢复。\n\n「${item.content}」`,
+      '删除记忆',
+      { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' }
+    )
+  } catch {
+    return
+  }
+  deletingMemoryId.value = item.id
+  try {
+    await deleteMemory(item.id)
+    ElMessage.success('已移入历史版本，可随时恢复')
+    await loadMemories(contact.value.id)
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || e?.message || '删除失败，请重试')
+  } finally {
+    deletingMemoryId.value = null
   }
 }
 
@@ -459,6 +535,13 @@ async function handleDelete() {
   gap: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
+}
+
+.section-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .section-head h2 {

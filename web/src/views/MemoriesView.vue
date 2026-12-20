@@ -130,9 +130,13 @@
                 {{ platformLabel(selectedContact.platform) }} · {{ displayResults.length }} 条有效记忆
               </p>
             </div>
-            <span v-if="!isSearchMode && selectedContact" class="headline-tag">
-              按置信度
-            </span>
+            <div v-if="!isSearchMode && selectedContact" class="headline-actions">
+              <el-button size="small" plain @click="openCreateMemory">
+                <el-icon><Plus /></el-icon>
+                新增记忆
+              </el-button>
+              <span class="headline-tag">按置信度</span>
+            </div>
           </div>
 
           <!-- Loading -->
@@ -190,6 +194,9 @@
                 :rank="index + 1"
                 :show-contact="isSearchMode"
                 :contact-name="!isSearchResult(item) ? selectedContact?.name : undefined"
+                :manageable="!isSearchMode"
+                @edit="openEditMemory(item)"
+                @delete="handleDeleteMemory(item)"
               />
             </li>
           </ol>
@@ -197,21 +204,63 @@
           <p v-if="displayResults.length > 0" class="lane-end">
             — 已经到底了 —
           </p>
+
+          <section
+            v-if="!isSearchMode && selectedContact && history.length"
+            class="history-section"
+          >
+            <header class="history-head">
+              <h3>
+                历史版本
+                <span class="history-count tabular">{{ history.length }}</span>
+              </h3>
+              <span class="history-note">被新信息替代、已过期或手动删除的记忆仍保留在这里</span>
+            </header>
+            <ul class="history-list">
+              <li v-for="h in history" :key="h.id" class="history-item">
+                <div class="history-copy">
+                  <span class="history-cat">{{ categoryMeta(h.category).label }} · #{{ h.id }}</span>
+                  <p class="history-content">{{ h.content }}</p>
+                  <span class="history-meta">
+                    生效至 {{ formatDate(h.validUntil) }}
+                    <template v-if="h.supersededBy"> · 被 #{{ h.supersededBy }} 替代</template>
+                  </span>
+                </div>
+                <el-button size="small" :loading="restoringId === h.id" @click="restoreHistory(h)">
+                  {{ h.supersededBy ? '撤销合并' : '恢复' }}
+                </el-button>
+              </li>
+            </ul>
+          </section>
         </section>
       </div>
     </div>
+
+    <MemoryFormDialog
+      v-if="selectedContact"
+      v-model="memoryDialogOpen"
+      :mode="editingMemory ? 'edit' : 'create'"
+      :contact-id="selectedContact.id"
+      :contact-name="selectedContact.name"
+      :memory="editingMemory"
+      @saved="onMemorySaved"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { ArrowRight, EditPen, InfoFilled, Search } from '@element-plus/icons-vue'
+import { ArrowRight, EditPen, InfoFilled, Plus, Search } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { useMemoryStore } from '@/stores/memories'
 import type { Memory, SearchResult } from '@/stores/memories'
 import { useContactStore } from '@/stores/contacts'
 import { getAiSettings } from '@/api/settings'
+import api from '@/api'
+import { deleteMemory, type MemoryMutationResult } from '@/api/memories'
 import {
   categoryMeta,
+  formatDate,
   isSearchResult,
   MEMORY_CATEGORIES,
   platformLabel,
@@ -220,6 +269,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import MonogramAvatar from '@/components/MonogramAvatar.vue'
 import MemoryItem from '@/components/MemoryItem.vue'
+import MemoryFormDialog from '@/components/MemoryFormDialog.vue'
 
 const memoryStore = useMemoryStore()
 const contactStore = useContactStore()
@@ -231,6 +281,11 @@ const categoryFilter = ref('')
 const loading = ref(false)
 const errorMsg = ref('')
 const embeddingActive = ref(false)
+const memoryDialogOpen = ref(false)
+const editingMemory = ref<Memory | null>(null)
+const deletingMemoryId = ref<number | null>(null)
+const history = ref<Memory[]>([])
+const restoringId = ref<number | null>(null)
 
 const suggestionTerms = ['发烧', '喜欢', '约定', '搬家', '生日', '工作']
 
@@ -351,10 +406,20 @@ async function selectContact(id: number) {
   errorMsg.value = ''
   try {
     await memoryStore.fetchByContact(id)
+    await loadHistory(id)
   } catch (e: any) {
     errorMsg.value = e?.response?.data?.message || e?.message || '记忆加载失败'
   } finally {
     loading.value = false
+  }
+}
+
+async function loadHistory(id: number) {
+  try {
+    const res = await api.get<Memory[]>(`/memories/contact/${id}/history`)
+    history.value = res.data || []
+  } catch {
+    history.value = []
   }
 }
 
@@ -363,6 +428,81 @@ function retry() {
     memoryStore.searchMemories(searchQuery.value.trim())
   } else if (selectedId.value) {
     selectContact(selectedId.value)
+  }
+}
+
+function openCreateMemory() {
+  if (!selectedContact.value) return
+  editingMemory.value = null
+  memoryDialogOpen.value = true
+}
+
+function openEditMemory(item: Memory | SearchResult) {
+  if (isSearchResult(item)) return
+  editingMemory.value = item
+  memoryDialogOpen.value = true
+}
+
+async function onMemorySaved(result: MemoryMutationResult) {
+  const wasEdit = !!editingMemory.value
+  editingMemory.value = null
+  if (result.embeddingStatus === 'SKIPPED_STALE') {
+    ElMessage.warning('保存期间这条记忆又被更新，已保留较新内容，过期向量未写回')
+  } else if (result.embeddingError) {
+    ElMessage.warning(`记忆已保存，但向量更新失败：${result.embeddingError}（可稍后在设置页回填）`)
+  } else {
+    ElMessage.success(wasEdit ? '记忆已更新' : '记忆已添加')
+  }
+  if (selectedId.value) await selectContact(selectedId.value)
+}
+
+async function handleDeleteMemory(item: Memory | SearchResult) {
+  if (isSearchResult(item) || deletingMemoryId.value) return
+  try {
+    await ElMessageBox.confirm(
+      `确定删除这条记忆？删除后会移入下方「历史版本」，可随时恢复。\n\n「${item.content}」`,
+      '删除记忆',
+      { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' }
+    )
+  } catch {
+    return
+  }
+  deletingMemoryId.value = item.id
+  try {
+    await deleteMemory(item.id)
+    ElMessage.success('已移入历史版本，可在联系人页恢复')
+    if (selectedId.value) await selectContact(selectedId.value)
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || e?.message || '删除失败，请重试')
+  } finally {
+    deletingMemoryId.value = null
+  }
+}
+
+async function restoreHistory(item: Memory) {
+  if (!selectedContact.value) return
+  const isMergeUndo = !!item.supersededBy
+  try {
+    await ElMessageBox.confirm(
+      isMergeUndo
+        ? `撤销合并会恢复这条记忆，并使替代它的记忆 #${item.supersededBy} 失效。继续？`
+        : '恢复后这条记忆会重新出现在有效记忆中。继续？',
+      isMergeUndo ? '撤销合并' : '恢复记忆',
+      { confirmButtonText: '恢复', cancelButtonText: '取消', type: 'warning' }
+    )
+  } catch {
+    return
+  }
+  restoringId.value = item.id
+  try {
+    const res = await api.post(`/memories/${item.id}/restore`)
+    const expired = res.data?.expiredNewerId
+    ElMessage.success(expired ? `已恢复记忆 #${item.id}，记忆 #${expired} 已失效` : `已恢复记忆 #${item.id}`)
+    if (selectedId.value) await selectContact(selectedId.value)
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || e?.message || '恢复失败')
+  } finally {
+    restoringId.value = null
   }
 }
 </script>
@@ -509,6 +649,83 @@ function retry() {
   color: var(--accent);
 }
 
+.history-section {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.history-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.history-head h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 640;
+}
+
+.history-count {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--faint);
+}
+
+.history-note {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+.history-copy {
+  min-width: 0;
+}
+
+.history-cat {
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.history-content {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.history-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
 /* ── Main ──────────────────────────────────────────────────── */
 
 .memory-main {
@@ -651,6 +868,13 @@ function retry() {
   font-size: 10px;
   color: var(--faint);
   letter-spacing: 0.06em;
+}
+
+.headline-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 /* ── Lane ──────────────────────────────────────────────────── */

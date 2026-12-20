@@ -21,6 +21,13 @@
         >
           待确认
         </span>
+        <span
+          v-if="!isSearchResult(item) && item.editedAt"
+          class="edited-pill"
+          :title="`最后手动编辑：${formatDateTime(item.editedAt)}`"
+        >
+          已编辑
+        </span>
       </div>
       <div class="memory-metric" :title="metricTitle">
         <span class="metric-label">{{ metricLabel }}</span>
@@ -43,6 +50,7 @@
         事件 {{ formatShortDate(item.eventTime) }}
       </span>
       <button
+        v-if="!isManual"
         type="button"
         class="memory-action"
         :class="{ 'is-open': expanded }"
@@ -53,7 +61,28 @@
         <span>{{ sourceButtonLabel }}</span>
         <el-icon :size="11" class="chevron"><ArrowDown /></el-icon>
       </button>
+      <span v-else class="manual-note">手动添加 · 无原文引用</span>
       <span class="memory-spacer"></span>
+      <button
+        v-if="manageable && !isSearchResult(item)"
+        type="button"
+        class="icon-action is-manage"
+        title="编辑这条记忆"
+        aria-label="编辑这条记忆"
+        @click="emit('edit')"
+      >
+        <el-icon :size="14"><EditPen /></el-icon>
+      </button>
+      <button
+        v-if="manageable && !isSearchResult(item)"
+        type="button"
+        class="icon-action is-manage is-danger"
+        title="删除这条记忆（移入历史版本）"
+        aria-label="删除这条记忆"
+        @click="emit('delete')"
+      >
+        <el-icon :size="14"><Delete /></el-icon>
+      </button>
       <button
         type="button"
         class="icon-action"
@@ -97,7 +126,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { ArrowDown, ArrowRight, ChatLineSquare, DocumentCopy } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowRight, ChatLineSquare, Delete, DocumentCopy, EditPen } from '@element-plus/icons-vue'
 import type { Memory, SearchResult } from '@/stores/memories'
 import { formatDateTime, formatShortDate, isSearchResult, percent, relativeDay } from '@/utils/presentation'
 import CategoryPill from '@/components/CategoryPill.vue'
@@ -117,9 +146,15 @@ const props = withDefaults(
     contactName?: string
     showContact?: boolean
     rank?: number
+    manageable?: boolean
   }>(),
-  { showContact: false }
+  { showContact: false, manageable: false }
 )
+
+const emit = defineEmits<{
+  (e: 'edit'): void
+  (e: 'delete'): void
+}>()
 
 const expanded = ref(false)
 const sources = ref<MessageSource[]>([])
@@ -132,15 +167,26 @@ const displayContact = computed(() => {
   return props.contactName || ''
 })
 
-const metricLabel = computed(() => (isSearchResult(props.item) ? '检索结果' : '置信度'))
+const isManual = computed(
+  () => !isSearchResult(props.item) && !(props.item.sourceMsgIds?.length)
+)
+
+const metricLabel = computed(() =>
+  isSearchResult(props.item) ? '检索结果' : isManual.value ? '来源' : '置信度'
+)
 const metricValue = computed(() => {
   if (isSearchResult(props.item)) {
     return typeof props.rank === 'number' ? `#${props.rank}` : '命中'
   }
+  if (isManual.value) return '手动'
   return percent(props.item.confidence)
 })
 const metricTitle = computed(() =>
-  isSearchResult(props.item) ? '按检索相关度排序' : 'AI 提炼这条记忆时的置信度'
+  isSearchResult(props.item)
+    ? '按检索相关度排序'
+    : isManual.value
+      ? '用户手动添加的记忆'
+      : 'AI 提炼这条记忆时的置信度'
 )
 
 const fullDate = computed(() => {
@@ -264,6 +310,22 @@ async function copyContent() {
   white-space: nowrap;
 }
 
+.edited-pill {
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--wash);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.manual-note {
+  font-size: 11px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
 .memory-metric {
   display: flex;
   align-items: baseline;
@@ -367,6 +429,18 @@ async function copyContent() {
 .icon-action:hover {
   background: var(--wash);
   color: var(--ink);
+}
+
+.icon-action.is-manage {
+  opacity: 0.65;
+}
+
+.icon-action.is-manage:hover {
+  opacity: 1;
+}
+
+.icon-action.is-danger:hover {
+  color: var(--danger);
 }
 
 .source-panel {

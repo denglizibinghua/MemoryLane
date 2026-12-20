@@ -14,6 +14,7 @@ export interface Memory {
   supersededBy?: number | null
   needsReview?: boolean
   reviewReason?: string | null
+  editedAt?: string | null
   createdAt: string
 }
 

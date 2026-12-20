@@ -176,7 +176,9 @@ public class MemoryExtractionService {
         for (Memory mem : created) {
             try {
                 SemanticSearch.WriteResult wr = semanticSearch.generateAndStore(mem);
-                if (!wr.ok() && wr.status() != SemanticSearch.WriteStatus.FAILED_DISABLED) {
+                if (wr.status() == SemanticSearch.WriteStatus.SKIPPED_STALE) {
+                    log.info("Embedding skipped for changed/expired memory {}: {}", mem.getId(), wr.message());
+                } else if (!wr.ok() && wr.status() != SemanticSearch.WriteStatus.FAILED_DISABLED) {
                     log.warn("Embedding failed for memory {}: {}", mem.getId(), wr.message());
                 }
             } catch (Exception e) {

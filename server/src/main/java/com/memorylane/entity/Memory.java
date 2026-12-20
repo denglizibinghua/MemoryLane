@@ -63,6 +63,10 @@ public class Memory {
     @Column(name = "review_reason", length = 255)
     private String reviewReason;
 
+    /** Last manual edit time (null when never edited by the user). */
+    @Column(name = "edited_at")
+    private Instant editedAt;
+
     // embedding: vector(1536) — handled via native queries for now
     // fts: tsvector — auto-maintained by DB trigger, read-only
 

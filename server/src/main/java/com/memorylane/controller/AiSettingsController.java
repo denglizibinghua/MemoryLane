@@ -225,6 +225,11 @@ public class AiSettingsController {
                         skipped++;
                         consecutiveFailures = 0;
                     }
+                    case SKIPPED_STALE -> {
+                        skipped++;
+                        consecutiveFailures = 0;
+                        log.info("Reindex skipped stale memory #{}: {}", id, wr.message());
+                    }
                     default -> {
                         failed++;
                         consecutiveFailures++;

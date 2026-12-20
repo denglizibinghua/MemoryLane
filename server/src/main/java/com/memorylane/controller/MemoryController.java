@@ -1,5 +1,7 @@
 package com.memorylane.controller;
 
+import com.memorylane.dto.CreateMemoryRequest;
+import com.memorylane.dto.UpdateMemoryRequest;
 import com.memorylane.entity.Memory;
 import com.memorylane.entity.MemoryCategory;
 import com.memorylane.entity.Message;
@@ -7,6 +9,8 @@ import com.memorylane.repository.MemoryRepository;
 import com.memorylane.repository.MessageRepository;
 import com.memorylane.retrieval.SearchResult;
 import com.memorylane.retrieval.SearchService;
+import com.memorylane.service.MemoryMaintenanceService;
+import com.memorylane.service.MemoryMaintenanceService.MemoryMutationResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +30,7 @@ public class MemoryController {
     private final SearchService searchService;
     private final MessageRepository messageRepository;
     private final com.memorylane.service.MemoryVersionService memoryVersionService;
+    private final MemoryMaintenanceService memoryMaintenanceService;
 
     @GetMapping("/contact/{contactId}")
     @Transactional(readOnly = true)
@@ -79,6 +84,40 @@ public class MemoryController {
         return memoryRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    /** 手动新增一条记忆（无原始消息引用，confidence=1.0）。 */
+    @PostMapping
+    public ResponseEntity<?> createMemory(@RequestBody CreateMemoryRequest request) {
+        try {
+            MemoryMutationResult result = memoryMaintenanceService.create(request);
+            return ResponseEntity.ok(result);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    /** 编辑一条有效记忆；内容变化时清空旧向量并按新内容重算。 */
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateMemory(@PathVariable Long id,
+                                          @RequestBody UpdateMemoryRequest request) {
+        try {
+            MemoryMutationResult result = memoryMaintenanceService.update(id, request);
+            return ResponseEntity.ok(result);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    /** 软删除：把记忆移入历史版本（valid_until=now），可从历史版本恢复。 */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteMemory(@PathVariable Long id) {
+        try {
+            MemoryMutationResult result = memoryMaintenanceService.delete(id);
+            return ResponseEntity.ok(result);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
     }
 
     /** 历史版本：已被作废/替代的记忆（含 validUntil、supersededBy）。 */
