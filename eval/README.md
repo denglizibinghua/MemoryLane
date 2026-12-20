@@ -45,7 +45,7 @@ $env:SPRING_DATASOURCE_PASSWORD='memorylane123'
 $env:SPRING_PROFILES_ACTIVE='dev'
 $env:MEMORYLANE_REMINDER_SCHEDULER_ENABLED='false'
 $env:MEMORYLANE_EMBEDDING_TIMEOUT_MS='4000'
-java -jar target/memorylane-0.1.0-SNAPSHOT.jar
+java -jar target/memorylane-1.0.0.jar
 ```
 
 在设置页或通过 `PUT /api/v1/settings/ai` 配置聊天模型（DeepSeek 等）与 Embedding（provider=openai，
