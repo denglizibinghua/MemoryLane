@@ -1,5 +1,49 @@
 # 忆路项目进度
 
+## 2026-12-20 · M5 记忆人工纠错与向量并发保护（V17）
+
+**下次继续**：本轮 M5 计划项已全部完成并验证，功能冻结；按停止条件**未提交、未打 tag、未推送**，改动保留在 `5b48e86` 之上的工作区。后续若要继续，只有前一轮列出的规模化索引、非本地鉴权/CSRF 等可选项，没有强制未完成项。
+
+### 并发问题、失败复现与修复
+
+- 根因：`MemoryMaintenanceService.update` 提交后再生成向量；`SemanticSearch.generateAndStore` 原来只按 `WHERE id = ?` 写回。较早请求的模型调用较慢返回时，会把较新编辑的向量覆盖成旧内容向量。
+- 先写并运行失败测试 `MemoryEmbeddingConcurrencyTest#slowEditOfVersionACannotOverwriteNewerVersionB`：测试库用可控 `EmbeddingModel` 让编辑 A 的嵌入请求等待，编辑 B 提交并写完后再放行 A。修复前断言 `distance(embedding, VEC_B) == 0.0` 实测为 `1.0`（行内正文是 B，向量被 A 覆盖），修复后通过。
+- 修复（检查了全部向量写回入口：新增、编辑、回填、提取；统一走 `SemanticSearch.generateAndStore`）：
+  - `generateAndStore` 在嵌入调用前保存实际输入 `contentSnapshot`；写回 SQL 条件为 `WHERE id = ? AND content = ? AND valid_until IS NULL`；模型调用与写回在数据库事务之外。
+  - 新增 `WriteStatus.SKIPPED_STALE`：更新 0 行时返回过期结果，不计成功、不覆盖新向量；`SemanticSearch` 不改变新向量的模型/维度。
+  - `MemoryMaintenanceService.generateEmbedding` 透传 `SKIPPED_STALE`，前端对保存期间被并发更新的场景提示“过期向量未写回”；`AiSettingsController.reindexEmbeddings` 将过期写回计入 `skipped` 而非 `generated/failed`，连续失败计数不增加；`MemoryExtractionService` 记录过期为 info，不误报失败。
+  - 内容编辑仍在同一 `TransactionTemplate` 事务内更新正文/类别/事件时间/`edited_at` 并调用 `clearEmbedding` 清空旧向量 provenance；事务提交后再调用嵌入模型和受保护写回。仅改类别/事件时间不重算向量；最新生成失败时保留 `embedding=NULL, embedding_model=NULL, embedding_dim=NULL`。
+- 并发测试（`MemoryEmbeddingConcurrencyTest`，独立测试库 `memorylane_test`，不触碰 `memorylane` / `memorylane_eval`）5 个用例全部通过：
+  1. 慢编辑 A 与编辑 B 交错：正文和向量均属于 B，A 返回 `SKIPPED_STALE`，嵌入调用期间确认事务未激活。
+  2. 慢新增与随后编辑交错：新增的迟到向量不覆盖编辑结果。
+  3. 回填与编辑交错：回填旧内容的慢请求返回后文档/向量仍是新内容，回填接口 `generated=0, skipped=1, failed=0, remaining=0`。
+  4. 生成中软删除：迟到的向量写回被拒绝；历史版本恢复后回填重新生成向量。
+  5. 最新生成失败：保留空向量，全文索引仍可查最新正文，随后回填生成向量并可通过语义检索召回。
+- 测试库环境准备（一次性）：`CREATE DATABASE memorylane_test OWNER memorylane;`，在 `memorylane_test` 执行 `CREATE EXTENSION IF NOT EXISTS vector;`；测试默认连接 `jdbc:postgresql://localhost:5432/memorylane_test?stringtype=unspecified`，可用 `MEMORYLANE_TEST_DB_URL/USER/PASSWORD` 覆盖。测试在 `@BeforeEach` 校验 `current_database()` 必须是 `memorylane_test` 并级联清空联系人数据。
+- 本轮命令与结果：`cd server; mvn -o test` → **54 个测试全部通过**（原 49 + 5 个并发集成测试；含 `MemoryMaintenanceServiceTest` 9 个）；`mvn -o -q package -DskipTests` 通过；`cd web; npm run build` 通过（仅既有 chunk 大小警告）。
+
+### 记忆人工纠错功能与两页浏览器验收
+
+- 后端：`V17__memory_edit_tracking.sql` 增加 `memories.edited_at`；`MemoryMaintenanceService` 提供 `POST /api/v1/memories`（手动新增，`sourceMsgIds=null`、`confidence=1`、`embeddingStatus`）、`PUT /api/v1/memories/{id}`（编辑，历史版本拒绝，内容变更清旧向量并重算）、`DELETE /api/v1/memories/{id}`（软删除，`valid_until=now`，可经现有 `/restore` 恢复）。新增 `CreateMemoryRequest`/`UpdateMemoryRequest` 与 `MemoryMaintenanceServiceTest` 9 用例；`MemoryItem` 显示「手动」来源和「已编辑」标记。
+- 前端：新增 `MemoryFormDialog.vue` 与 `api/memories.ts`；联系人页和记忆页都可新增/编辑/删除；记忆页补上历史版本区域与「恢复/撤销合并」按钮（与联系人页一致）；事件时间按北京时间输入并转换为 ISO Instant。前端 `npm run build` 通过。
+- 浏览器（本地后端 `memorylane_eval` + Vite `http://localhost:3000`，合成固定数据 4 联系人/63 条记忆，先回填 57 条向量）：
+  - 联系人页 `/contacts/1`（苏晚晴）：新增 #64「验收联系人页记忆：苏晚晴喜欢桂花拿铁，不加糖。」事件 `2026-12-28 19:30`（API 为 `2026-12-28T11:30:00Z`），来源=手动、无原文引用、无已编辑；刷新后仍在，混合搜索「桂花拿铁」首条即 #64（`fulltext+semantic`）。编辑为「验收联系人页记忆（已改）：苏晚晴最近改喝乌龙茶。」事件 `2026-12-29 08:15`（API `2026-12-29T00:15:00Z`），出现「已编辑」；旧词「桂花拿铁」关键词不再命中 #64，新词混合检索首条 #64，`embedding-status` 为 58/58、stale 0、missing 0。删除后活跃列表消失、历史版本出现 #64 且有「恢复」；刷新后状态保持；恢复后重新活跃，`editedAt` 和事件时间保留，混合检索仍首条命中 #64，历史版本恢复为 3 条。
+  - 记忆页 `/memories` 选陆子昂：新增 #65（事件类别、无事件时间）——来源=手动；编辑为偏好类别、正文「验收记忆页（已改）：陆子昂改为周六下午去奥帆中心拍照。」事件 `2026-12-27 17:45`（API `2026-12-27T09:45:00Z`），出现「已编辑」，旧词「日落」关键词不再命中 #65，新词混合检索首条 #65（联系人陆子昂，`fulltext+semantic`），`embedding-status` 59/59、stale 0、missing 0。删除后记忆页下方历史版本显示 #65 且可「恢复」；刷新后保持在历史；恢复后回到活跃列表，事件时间和 `editedAt` 保留。刷新与切换联系人确认：苏晚晴页面只有 #64、没有 #65；陆子昂页面只有 #65、没有 #64；全局搜索结果卡片的联系人标签分别正确显示「苏晚晴」「陆子昂」。
+  - 失败路径：非法类别 `400`（`无效的记忆类别`）、空内容 `400`（`记忆内容不能为空`）；并发编辑过期写回由上面的 `SKIPPED_STALE` 测试覆盖；历史版本直接编辑由单测 `updateRejectsHistoryRows` 覆盖（`历史版本不可直接编辑，请先恢复为有效记忆`）。
+
+### Docker V16→V17 隔离升级与容器端流程
+
+- 用上一提交构建的旧镜像（标签临时保存为 `memorylane-backend:v16-before-m5` / `memorylane-frontend:v16-before-m5`）和独立的 Compose 项目 `memorylane_m5verify`/独立卷创建隔离库（临时 overlay 只映射 25432/28080/23000，不影响本机 5432/8080/3000）：启动日志显示迁移到 **V16**（`Successfully applied 16 migrations`），库内无 `edited_at` 列；通过旧后端 API 创建联系人「迁移保留验证」（id=1）并插入一条记忆「迁移前已存在的记忆」。
+- 用当前工作区重新构建最终镜像（`docker compose build backend frontend`，backend Maven 阶段 195.9s，frontend `npm run build` 通过；旧的 v16 标签在验证后清理）；在同一个隔离卷上启动新镜像：日志显示 `Migrating schema "public" to version "17 - memory edit tracking"`、`Successfully applied 1 migration, now at version v17`；`edited_at` 列出现，联系人 1 条/记忆 1 条保留且原正文仍为「迁移前已存在的记忆」；`/api/v1/settings/ai` 经 nginx 代理可访问，前端 `http://localhost:23000/` 返回 200。
+- 容器端同一流程（嵌入服务用本机 BGE `0.0.0.0:8099`，容器内 `embeddingApiBase=http://host.docker.internal:8099`，隔离库设置专用测试 Key）：`POST /settings/embedding/test` 返回 512 维；先回填旧记忆 `generated=1`；新增记忆 id=2 `WRITTEN`（`sourceMsgIds=null`，事件时间 `12/30 10:00Z`），混合检索首条即 #2 且 `fulltext+semantic`；编辑正文/事件时间后 `WRITTEN`、`editedAt` 写入，旧词「清汤火锅」关键词失效、新词「番茄锅」混合检索首条 #2 且联系人=迁移保留验证；删除后活跃无 #2、历史有 #2；恢复后活跃有 #2、历史无 #2、`editedAt` 与事件时间保留；另一联系人列表不含 #2；最终 `embedding-status` 2/2、stale 0、missing 0。前端静态入口 `/memories` 200，加载的 `assets/index-Ca1mc5Mk.js` 200。
+- 清理：隔离 Compose 项目 `down -v`（删除 `memorylane_m5verify_pgdata`）；临时 compose overlay 删除；旧镜像标签删除；本地 embed 服务/后端/Vite/Playwright 均已停止。原始 `memorylane_pgdata`、本机 `memorylane` 数据库未改动，`memorylane_eval` 是合成评测库（已重新种子并验收），`memorylane_test` 为并发测试专用库。
+
+### 遗留/限制（本轮未处理）
+
+- 并发测试依赖本机独立 `memorylane_test` PostgreSQL（未使用 Testcontainers 自动拉起；本机 Docker 29/Testcontainers 1.20.6 的 Docker API 探测返回 BadRequest，故选用独立库；在无该库环境运行 `mvn -o test` 需先按下文命令初始化或设置 `MEMORYLANE_TEST_DB_URL`）。
+- 向量写回按 `id + content + valid_until IS NULL` 校验，未引入内容版本列；若正文完全相同但模型热切换/同一正文重新生成的极端竞态，可能留下旧模型标记（检索按 `embedding_model` 过滤不会误用，但需回填补齐当前模型向量）。
+- 全局搜索结果卡片仍是只读展示；手动编辑/删除/恢复入口位于联系人详情页和记忆库按联系人视图。OCR 说话人恢复、ANN 正式索引、鉴权/CSRF 等原有剩余限制不变。
+
 ## 2026-12-19 · v1.0.0 后续补强（独立嵌入 API Key、真实向量基准、OCR 多样本）
 
 **下次继续**：本轮计划项已全部完成并验证；可选后续只剩规模化部署评估（数据量达到数万时按需加 IVFFlat 并做带 `embedding_model/embedding_dim/contact_id` 过滤的召回测试）、更细的需求分类模型（当前规则零 token、够用），以及非本地部署时的鉴权/CSRF。没有强制未完成项。

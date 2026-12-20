@@ -4,7 +4,7 @@
 
 ## 验证环境
 
-- 代码基线：`v0.8.0` 系列 + v1.0.0（`fddb7b1`）及后续 V16 补强，新增 Flyway `V13`–`V16`。
+- 代码基线：`v0.8.0` 系列 + v1.0.0（`fddb7b1`）及后续 V16 补强 + M5 记忆纠错（未提交），新增 Flyway `V13`–`V17`。
 - 后端：Java 17、Spring Boot 3.4.4、Spring AI 1.0.0-M6；前端：Vue 3.5 + Vite 6。
 - 数据库：PostgreSQL 16 + pgvector 0.8.6；本地与 Docker（`pgvector/pgvector:pg16`）均验证。
 - 评测模型：`deepseek-flash`（temperature 0）；本地嵌入 `Xenova/bge-small-zh-v1.5` ONNX（512 维）。
@@ -86,6 +86,7 @@ holdout 回答质量（top-5 记忆 + 独立评审）：全文 96.77%，语义/�
 - **独立 Embedding API Key + 草稿试连**（迁移 `V16__embedding_api_key.sql`）：`ai_settings.embedding_api_key` 与 `embedding_api_base` 一样独立于聊天模型；留空回退聊天 `api_key`。设置页脱敏显示专用 Key、支持「改用聊天模型 API Key」和「测试嵌入连接」；`POST /api/v1/settings/embedding/test` 只用已保存值+草稿覆盖试连、不写库，返回维度/模型空间/耗时。实测独立鉴权 Mock 下专用 Key 成功（8 维）、空 Key 回退聊天 Key 返回 401；本地 BGE 返回 512 维；浏览器 UI 保存/脱敏/清除全流程通过。
 - **真实 BGE 向量 ANN 复测**（`eval/real_vector_ann_eval.py`，`eval/results/m3_real_vector_ann.json`）：600 条虚构语料 + 127 条真实问题嵌入，1k/10k/100k、40 查询/规模。10k 精确全局 P95 27.5ms、小联系人 1.5ms；100k 精确全局 354.8ms，HNSW ef100 重合仅 0.352（ef400 0.535），IVFFlat(lists=316) probes30 重合 0.995、P95 19.5ms。个人规模仍不新增默认索引迁移；数万以上部署优先评估 IVFFlat 并以实际过滤条件复测。
 - **离线 OCR 多样本量化**（`eval/generate_ocr_samples.py`、`eval/ocr_fallback_eval.py`）：6 张虚构截图（浅/深色、群聊、QQ、纯文本、噪声模糊）均回退 Tesseract 且 `needsReview=true`；平均字符相似度 0.759、字符召回 0.696、解析条数比 0.717；纯文本导出最好（相似度 0.992、6/6 解析），气泡截图说话人恢复 0/6。`TesseractOcrService.normalizeOcrText` 折叠 chi_sim 汉字/标点间空格后，纯文本样本解析由 5/6 提升到 6/6，预览更可读。
+- **M5 记忆人工纠错与并发向量保护（V17）**：`V17__memory_edit_tracking.sql` 增加 `memories.edited_at`；`POST /api/v1/memories` 手动新增（来源为手动、无原始消息引用、事件时间可选）、`PUT /api/v1/memories/{id}` 编辑（历史版本拒绝；内容变更清空旧向量后按新内容重算，模型调用在数据库事务外）、`DELETE /api/v1/memories/{id}` 软删除并由历史版本 `/restore` 恢复；联系人与记忆页均支持新增/编辑/删除/恢复，卡片显示「手动」「已编辑」与事件时间。`SemanticSearch.generateAndStore` 保存内容快照并条件写回 `WHERE id=? AND content=? AND valid_until IS NULL`，0 行返回 `SKIPPED_STALE` 不再计成功或覆盖新向量；新增 5 个独立 `memorylane_test` PostgreSQL 并发用例（A/B 编辑、创建/编辑、回填/编辑、生成中软删除、生成失败后全文可查并可回填）。本地修复前失败：期望行向量属于 B（距离 0.0）实际被 A 覆盖为 1.0；修复后全部通过。实测：`mvn -o test` 54 个测试通过、`npm run build` 通过；浏览器联系人页/记忆页分别跑通新增→编辑→删除→恢复→刷新、搜索与跨联系人隔离；Docker 在隔离卷用旧镜像升到 V16 写入保留数据，再用当前镜像升到 V17，原数据保留并完成容器端新增/编辑/删除/恢复+混合检索，嵌入覆盖 2/2。
 
 ## 剩余限制
 
@@ -95,5 +96,6 @@ holdout 回答质量（top-5 记忆 + 独立评审）：全文 96.77%，语义/�
 - OCR：离线 Tesseract 在 6 张合成样本上平均字符相似度 0.759、解析比 0.717、说话人恢复 0/6；彩色气泡短句会漏检、形近字与时间戳前缀易错，依赖 `needsReview/warnings` 与预览校对，尚无真实截图/多字体覆盖。
 - 事件时间：只提取文本中明确给出的日期/时刻；相对时间（「下周」「过几天」）或未给时间时保持为空，不推算。
 - 资料查询工具：仅支持单个联系人和只读查询 + 提醒提案；不支持跨联系人全局查询或自动修改记忆。
+- 记忆纠错：并发测试依赖本机独立 `memorylane_test` 库（需先建库并安装 pgvector；可用环境变量覆盖连接），测试会在非 `memorylane_test` 库上拒绝执行；向量写回按 `id + 正文 + 有效状态` 校验，不记录内容版本号，正文完全相同但模型热切换的极窄竞态未专门覆盖；全局搜索卡片仍只读，编辑/删除/恢复入口在联系人页与记忆页按联系人视图。
 - 聊天与嵌入现可分别配置 API Base 与 API Key（V16，嵌入 Key 留空回退聊天 Key）；设置页可测试嵌入连接后再回填向量。
 - 知识库仍为单用户本地部署，无多租户/登录鉴权与 CSRF 防护（只应在可信本地网络使用）；AGPL-3.0 协议不变。
